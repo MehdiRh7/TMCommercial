@@ -203,6 +203,13 @@ export interface Task {
   projectSubTasks?: ProjectSubTask[];
   comments?: TaskComment[];
   logs?: TaskLog[];
+  /** How many comments the task has, from the board load - only for people who may read them. */
+  commentCount?: number;
+  /**
+   * From the board load: whether the task is given to any post (the board carries the posts as ids only, the screens
+   * of one task read their details).
+   */
+  hasPosts?: boolean;
   createdAt: string;
   updatedAt: string;
   /** The task's newer server fields, as the server sends them (see TaskServerFields). */
