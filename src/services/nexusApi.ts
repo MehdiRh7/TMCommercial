@@ -1620,10 +1620,6 @@ function mapActivityList(items: TaskActivityDto[] | null | undefined): TaskLog[]
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
-async function fetchActivity(taskId: string): Promise<TaskLog[]> {
-  return buildActivity(await request<TaskActivityDto[]>('GET', `${TASKS}/${taskId}/activity`));
-}
-
 /**
  * The board load: full tasks (subtasks, tags, people, schedule, attachment names, comment count) a page of 200 at a
  * time from /tasks/board - a handful of requests however many tasks there are. The conversation and the history are
