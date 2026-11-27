@@ -7,9 +7,10 @@ import { showToast } from '../../utils/toast';
 import { userErrorMessage } from '../../utils/errorMessages';
 import { toPersianDigits } from '../../utils/helpers';
 import { can } from '../../utils/permissions';
-import { fetchAllUsersPB, fetchUserTeamsAsyncPB } from '../../services/dataService';
-import { addSubTasksInBulk, archiveTask, handOffTask, saveTaskAsTemplate, TASK_FEATURE_PERMISSIONS } from '../../services/taskFeaturesApi';
-import { refreshTemplates } from './taskLookups';
+import { fetchAllUsersPB } from '../../services/dataService';
+import { fetchAssignableTeams } from '../../services/nexusApi';
+import { addSubTasksInBulk, archiveTask, handOffTask, saveTaskAsTemplate, setTaskCustomStatus, TASK_FEATURE_PERMISSIONS } from '../../services/taskFeaturesApi';
+import { refreshTemplates, useCustomStatuses } from './taskLookups';
 
 type DialogKind = 'template' | 'handoff' | 'subtasks' | null;
 
@@ -44,7 +45,31 @@ export const TaskFeatureActions: React.FC<{
     }
   };
 
+  // Custom statuses (CAT-253): the owner, a task manager or a responsible person picks one here; the server checks again.
+  const statuses = useCustomStatuses().filter((s) => s.isActive);
+  const currentCustom = task.server?.customStatusId || '';
+  const canPickStatus = canEdit && (isManager || isResponsible) && statuses.length > 0 && !task.isProject && !task.isRecurring;
+  const pickStatus = async (id: string) => {
+    try {
+      await setTaskCustomStatus(task.id, id || null, task.status);
+      showToast(id ? 'وضعیت سفارشی ثبت شد.' : 'وضعیت سفارشی برداشته شد.', 'ok');
+    } catch (err) {
+      showToast(userErrorMessage(err, 'وضعیت تغییر نکرد.'), 'error');
+    }
+  };
+
   const buttons: React.ReactNode[] = [];
+  if (canPickStatus) {
+    buttons.push(
+      <label key="custom-status" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+        وضعیت سفارشی:
+        <select className={`${inputClass} !w-auto !py-1 text-xs`} value={currentCustom} onChange={(e) => void pickStatus(e.target.value)}>
+          <option value="">— بدون وضعیت سفارشی —</option>
+          {statuses.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+      </label>,
+    );
+  }
   const btn = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer';
   if (canEdit && (isManager || isResponsible) && !finished) {
     buttons.push(<button key="handoff" type="button" className={btn} onClick={() => setDialog('handoff')}><Send className="w-3.5 h-3.5" />تحویل به دیگری</button>);
@@ -114,7 +139,7 @@ const HandoffDialog: React.FC<{ task: Task; currentUser: User; onClose: () => vo
 
   useEffect(() => {
     fetchAllUsersPB().then((list) => setUsers(list.filter((u) => u.id !== currentUser.id))).catch(() => setUsers([]));
-    fetchUserTeamsAsyncPB(currentUser.id).then(setTeams).catch(() => setTeams([]));
+    fetchAssignableTeams().then(setTeams).catch(() => setTeams([]));
   }, [currentUser.id]);
 
   const sortedUsers = useMemo(() => [...users].sort((a, b) => (a.name || a.username).localeCompare(b.name || b.username, 'fa')), [users]);

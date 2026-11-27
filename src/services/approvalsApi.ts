@@ -58,7 +58,7 @@ export const timesheetReviewItems = (ids: string[]) =>
 /** The person doing the task asks for it to be checked; with no chain the task is completed at once. */
 export async function submitTaskReview(taskId: string, comment: string | null) {
   const result = await apiRequest<{ status: string; reviewStatus: string }>('POST', `/api/task-management/tasks/${taskId}/submit-review`, { body: { comment: comment?.trim() || null } });
-  reloadTasksSoon();
+  reloadTasksSoon(taskId);
   return result;
 }
 

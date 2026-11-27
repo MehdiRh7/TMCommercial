@@ -6,7 +6,7 @@ import { JalaliDatePicker } from '../JalaliDatePicker';
 import { appConfirm } from '../../utils/appDialog';
 import { showToast } from '../../utils/toast';
 import { userErrorMessage } from '../../utils/errorMessages';
-import { iranDateTimeToISO } from '../../utils/jalali';
+import { iranDateTimeToISO, isoToIranDateTimeParts } from '../../utils/jalali';
 import { fetchAllUsersPB } from '../../services/dataService';
 import type { AdminUser } from '../../services/nexusApi';
 import { offboardUser, resetUserMfa, setUserAccessExpiry, setUserKind, transferUserPosts } from '../../services/adminApi';
@@ -28,7 +28,8 @@ export const UserSecurityDialog: React.FC<{
   const [people, setPeople] = useState<User[]>([]);
   const [guest, setGuest] = useState(user.kind === 'Guest');
   const [mfaOn, setMfaOn] = useState(user.mfaEnabled);
-  const [expiry, setExpiry] = useState<string | undefined>();
+  // The end already saved is shown again when the dialog opens.
+  const [expiry, setExpiry] = useState<string | undefined>(() => (user.accessExpiresAtUtc ? isoToIranDateTimeParts(user.accessExpiresAtUtc)?.date : undefined));
   const [successor, setSuccessor] = useState('');
   const [transferTo, setTransferTo] = useState('');
   const [transferDay, setTransferDay] = useState<string | undefined>();

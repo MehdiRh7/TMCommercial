@@ -117,6 +117,18 @@ const KNOWN_MESSAGES: Record<string, string> = {
   'Task not found.': 'فعالیت یافت نشد یا به آن دسترسی ندارید.',
   // Track 1 (docs/UI-WORKSTREAMS.md): archive, planning, templates, statuses, concurrent edits
   'Archived task not found.': 'فعالیت بایگانی‌شده پیدا نشد.',
+  'A task is either a project or recurring, not both.': 'یک فعالیت نمی‌تواند هم پروژه باشد و هم تکرارشونده.',
+  'Only active users of this organization can be given access to the task.': 'فقط کاربران فعال همین سازمان را می‌توان به فعالیت دسترسی داد.',
+  'Only active users of this organization can be responsible for a subtask.': 'فقط کاربران فعال همین سازمان می‌توانند مسئول زیرفعالیت باشند.',
+  'Only the task owner, a task manager, or the assigned user when status updates are allowed can change the status.': 'فقط مالک فعالیت، مدیر فعالیت‌ها یا مسئول انجام (اگر اجازه‌ی تغییر وضعیت داده شده باشد) می‌تواند وضعیت را تغییر دهد.',
+  'Send either Status or CustomStatusId.': 'وضعیت را انتخاب کنید.',
+  'Unknown or inactive status.': 'این وضعیت وجود ندارد یا غیرفعال است.',
+  'The parent task was not found.': 'فعالیت والد پیدا نشد.',
+  'The address could not be resolved.': 'نشانی وارد‌شده پیدا نشد.',
+  'The address must be a full URL without a user name or password.': 'نشانی باید کامل و بدون نام کاربری و رمز باشد.',
+  'The address must use https.': 'نشانی باید با https باشد.',
+  'This address is inside a private network and is not allowed.': 'این نشانی در شبکه‌ی داخلی است و مجاز نیست.',
+  'Webhook not found.': 'وب‌هوک پیدا نشد.',
   'The task was changed by someone else while you were editing it. Reload it and apply your change again.': 'این فعالیت را کس دیگری همین حالا تغییر داده است. فعالیت را دوباره باز کنید و تغییر خود را دوباره اعمال کنید.',
   'A task cannot wait for itself.': 'یک فعالیت نمی‌تواند منتظر خودش باشد.',
   'This dependency already exists.': 'این وابستگی قبلاً ثبت شده است.',
@@ -403,6 +415,9 @@ function translate(message: string): string | null {
 export function persianApiMessage(status: number, code: string | undefined, detail: string | undefined): string {
   if (status >= 500) return GENERIC_ERROR;
   if (detail) {
+    // A single message may itself contain "; " - the whole text first, then its parts.
+    const whole = translate(detail);
+    if (whole) return whole;
     const parts = detail.split(/;\s*/).filter((part) => part.trim());
     const translated = parts.map(translate);
     if (translated.length > 0 && translated.every((part): part is string => !!part)) {

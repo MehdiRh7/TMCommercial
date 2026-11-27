@@ -101,6 +101,8 @@ const PendingList: React.FC = () => {
           const task = kind === 'TaskReview' ? tasks[i.subjectId] : undefined;
           const week = kind === 'Timesheet' ? weeks[i.subjectId] : undefined;
           const stepName = i.steps?.find((s) => s.order === i.currentStepOrder)?.name;
+          // The step's own approver and their substitute decide it without holding the permission (the server checks the same).
+          const mine = Boolean(i.delegatedFromUserId) || (!!me && i.currentApproverUserId === me.id);
           return (
             <li key={i.id} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -125,8 +127,8 @@ const PendingList: React.FC = () => {
                 </ul>
               )}
               <div className="flex gap-2 pt-1">
-                {canApprove && <button type="button" onClick={() => setDeciding({ item: i, approve: true })} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer"><CheckCircle2 className="w-3.5 h-3.5" /> تأیید</button>}
-                {canReject && <button type="button" onClick={() => setDeciding({ item: i, approve: false })} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-rose-200 text-rose-700 dark:border-rose-900 dark:text-rose-300 text-xs font-bold cursor-pointer"><XCircle className="w-3.5 h-3.5" /> رد و برگشت</button>}
+                {(canApprove || mine) && <button type="button" onClick={() => setDeciding({ item: i, approve: true })} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer"><CheckCircle2 className="w-3.5 h-3.5" /> تأیید</button>}
+                {(canReject || mine) && <button type="button" onClick={() => setDeciding({ item: i, approve: false })} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-rose-200 text-rose-700 dark:border-rose-900 dark:text-rose-300 text-xs font-bold cursor-pointer"><XCircle className="w-3.5 h-3.5" /> رد و برگشت</button>}
               </div>
             </li>
           );

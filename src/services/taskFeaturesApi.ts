@@ -131,6 +131,15 @@ export async function instantiateTemplate(id: string, options: { title?: string;
 
 // ------------------------------------------------------------------ custom statuses
 
+/** Give the task a custom status (its built-in status follows the status's category), or none (null: back to the built-in one). */
+export async function setTaskCustomStatus(taskId: string, customStatusId: string | null, builtIn: TaskStatus) {
+  const result = await apiRequest<unknown>('PATCH', `${TASKS}/${taskId}/status`, {
+    body: customStatusId ? { customStatusId } : { status: STATUS_TO_SERVER[builtIn] },
+  });
+  reloadTasksSoon(taskId);
+  return result;
+}
+
 export const listCustomStatuses = () => apiRequest<CustomStatus[]>('GET', `${TASK_MANAGEMENT_BASE}/statuses`, { cache: 'no-store' });
 export const createCustomStatus = (input: SaveCustomStatus) =>
   apiRequest<CustomStatus>('POST', `${TASK_MANAGEMENT_BASE}/statuses`, { body: input });
@@ -156,7 +165,7 @@ export const deleteCustomField = (id: string) => apiRequest<void>('DELETE', `${T
 export const getTaskExtras = (taskId: string) => apiRequest<TaskExtras>('GET', `${TASKS}/${taskId}/extras`, { cache: 'no-store' });
 export async function saveTaskExtras(taskId: string, workTypeId: string | null, values: Record<string, string | null>) {
   const saved = await apiRequest<TaskExtras>('PUT', `${TASKS}/${taskId}/extras`, { body: { workTypeId, values } });
-  reloadTasksSoon();
+  reloadTasksSoon(taskId);
   return saved;
 }
 
@@ -167,6 +176,6 @@ export async function handOffTask(taskId: string, input: { toUserId?: string | n
   const result = await apiRequest<unknown>('POST', `${TASKS}/${taskId}/handoff`, {
     body: { toUserId: input.toUserId || null, toGroupId: input.toGroupId || null, note: input.note.trim() },
   });
-  reloadTasksSoon();
+  reloadTasksSoon(taskId);
   return result;
 }

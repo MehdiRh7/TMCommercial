@@ -1072,6 +1072,16 @@ export const ACTIVITY_ACTION_TITLES: Record<string, string> = {
   'Subtask deleted': 'حذف زیرفعالیت',
   'Subtask completed': 'انجام زیرفعالیت',
   'Subtask reopened': 'بازگشایی زیرفعالیت',
+  'Task handed off': 'تحویل کار به فرد یا تیم دیگر',
+  'Task archived': 'انتقال به بایگانی',
+  'Task restored': 'بازگرداندن از بایگانی',
+  'Submitted for review': 'ارسال برای بازبینی',
+  'Review approved': 'تأیید بازبینی',
+  'Review approved - not completed': 'تأیید بازبینی (خاتمه انجام نشد)',
+  'Review rejected - back to work': 'رد بازبینی و بازگشت به کار',
+  'Completed (no review configured)': 'خاتمه (بازبینی تعریف نشده)',
+  'Dependency added': 'افزودن وابستگی',
+  'Dependency removed': 'حذف وابستگی',
 };
 
 export function translateActivityDetails(action: string, details: string | null): string {
@@ -1463,6 +1473,22 @@ function mapTeam(g: UserGroupDto): WorkTeam {
     })),
     createdAt: '',
   };
+}
+
+/**
+ * Every active team of the organization (people with the user-group view permission); others get their own teams.
+ * For pickers that hand a task to a team.
+ */
+export async function fetchAssignableTeams(): Promise<WorkTeam[]> {
+  if (!readSession()) return [];
+  try {
+    const all = await request<UserGroupDto[] | { items: UserGroupDto[] }>('GET', '/api/identity/groups');
+    const list = Array.isArray(all) ? all : all?.items || [];
+    if (list.length) return list.filter((g) => g.isActive).map(mapTeam);
+  } catch {
+    // No permission to list every team: the user's own below.
+  }
+  return fetchUserGroupsAsTeams();
 }
 
 /** The signed-in user's own work teams (personal teams, owned by them). */
@@ -2209,9 +2235,11 @@ export interface AdminUser {
   kind: 'Normal' | 'Guest' | 'ServiceAccount';
   /** Signs in with an SMS code too. */
   mfaEnabled: boolean;
+  /** When the account's access ends (a guest's invitation); null: it does not end. */
+  accessExpiresAtUtc: string | null;
 }
 
-function toAdminUser(u: UserDto & { firstName?: string | null; lastName?: string | null; isSystem?: boolean; kind?: string | null; mfaEnabled?: boolean }): AdminUser {
+function toAdminUser(u: UserDto & { firstName?: string | null; lastName?: string | null; isSystem?: boolean; kind?: string | null; mfaEnabled?: boolean; accessExpiresAtUtc?: string | null }): AdminUser {
   return {
     address: u.address || '', fatherName: u.fatherName || '', birthDate: u.birthDate || '', avatarUrl: u.avatarUrl || '',
     id: u.id,
@@ -2227,6 +2255,7 @@ function toAdminUser(u: UserDto & { firstName?: string | null; lastName?: string
     lastLoginAtUtc: u.lastLoginAtUtc,
     kind: u.kind === 'Guest' || u.kind === 'ServiceAccount' ? u.kind : 'Normal',
     mfaEnabled: !!u.mfaEnabled,
+    accessExpiresAtUtc: u.accessExpiresAtUtc || null,
   };
 }
 
@@ -2979,8 +3008,9 @@ async function hubAccessToken(): Promise<string> {
  * Reloads the task list soon, as a live update would. For a change the server does not announce
  * (a template used, a hand-off, a task's work type and fields) - Track 1, docs/UI-WORKSTREAMS.md.
  */
-export function reloadTasksSoon(): void {
-  notifyTaskChange();
+export function reloadTasksSoon(taskId?: string): void {
+  // With the task named, only it is read again (and an open task panel shows the change); otherwise the whole board.
+  notifyTaskChange(taskId);
 }
 
 /** More changed tasks than this in one burst: reading them one by one costs more than reloading the board. */
