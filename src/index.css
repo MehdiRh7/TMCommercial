@@ -3,6 +3,7 @@
 /* A wide, stretched (Kufi) face for the system name on the sign-in page (bundled, so no internet is needed). */
 @import "@fontsource/reem-kufi/600.css";
 @import "./styles/patterns.css";
+@import "./styles/brand-ifa.css";
 
 @variant dark (&:where(.dark, .dark *));
 

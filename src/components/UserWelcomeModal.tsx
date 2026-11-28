@@ -23,7 +23,7 @@ interface AnimatedCounterProps {
   duration?: number;
 }
 
-const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
+export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   value,
   suffix = '',
   prefix = '',

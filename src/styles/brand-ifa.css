@@ -1,0 +1,98 @@
+/* ---------------------------------------------------------------------------------------------
+   The commercial look (ایفا). Everything here applies only under html.brand-ifa (config/brand.ts),
+   so turning BRAND_IFA off brings the previous colours back. It works by redefining Tailwind's
+   colour tokens - no component changes: the accent family (indigo, violet, purple) becomes the logo's
+   charcoal and yellow, and the greys become warm.
+   --------------------------------------------------------------------------------------------- */
+:root {
+  --ifa-yellow: #fdb913;
+  --ifa-yellow-deep: #e5a100;
+  --ifa-charcoal: #363636;
+}
+
+html.brand-ifa {
+  /* Warm neutrals instead of cool slate: paper-like light surfaces, charcoal dark ones. */
+  --color-slate-50: #faf9f6;
+  --color-slate-100: #f3f1ec;
+  --color-slate-200: #e8e5dd;
+  --color-slate-300: #d5d1c6;
+  --color-slate-400: #a9a498;
+  --color-slate-500: #7b776c;
+  --color-slate-600: #5a574f;
+  --color-slate-700: #403e39;
+  --color-slate-800: #2d2c29;
+  --color-slate-900: #1f1e1c;
+  --color-slate-950: #141412;
+
+  /* Light: yellow tints for what is selected or highlighted, charcoal for actions and strong text. */
+  --ifa-50: #fff9e6;
+  --ifa-100: #fff0bf;
+  --ifa-200: #ffe38a;
+  --ifa-300: #ffd24d;
+  --ifa-400: #fdbd1e;
+  --ifa-500: #f5a800;
+  --ifa-600: #3b3a36;
+  --ifa-700: #2e2d2a;
+  --ifa-800: #232220;
+  --ifa-900: #191816;
+  --ifa-950: #12110f;
+
+  --ui-glow: 245 168 0;
+  --pattern-color: #fdb91338;
+}
+
+/* Dark: charcoal surfaces; the accent is the bright yellow for text and a deep gold behind white text. */
+html.brand-ifa.dark {
+  --ifa-50: #2a2208;
+  --ifa-100: #33290a;
+  --ifa-200: #4a3a0e;
+  --ifa-300: #ffd24d;
+  --ifa-400: #fdbd1e;
+  --ifa-500: #f5a800;
+  --ifa-600: #9a6700;
+  --ifa-700: #825700;
+  --ifa-800: #5c4510;
+  --ifa-900: #3d2f0a;
+  --ifa-950: #251d06;
+  --pattern-color: #fdb91340;
+}
+
+html.brand-ifa {
+  --color-indigo-50: var(--ifa-50);   --color-violet-50: var(--ifa-50);   --color-purple-50: var(--ifa-50);
+  --color-indigo-100: var(--ifa-100); --color-violet-100: var(--ifa-100); --color-purple-100: var(--ifa-100);
+  --color-indigo-200: var(--ifa-200); --color-violet-200: var(--ifa-200); --color-purple-200: var(--ifa-200);
+  --color-indigo-300: var(--ifa-300); --color-violet-300: var(--ifa-300); --color-purple-300: var(--ifa-300);
+  --color-indigo-400: var(--ifa-400); --color-violet-400: var(--ifa-400); --color-purple-400: var(--ifa-400);
+  --color-indigo-500: var(--ifa-500); --color-violet-500: var(--ifa-500); --color-purple-500: var(--ifa-500);
+  --color-indigo-600: var(--ifa-600); --color-violet-600: var(--ifa-600); --color-purple-600: var(--ifa-600);
+  --color-indigo-700: var(--ifa-700); --color-violet-700: var(--ifa-700); --color-purple-700: var(--ifa-700);
+  --color-indigo-800: var(--ifa-800); --color-violet-800: var(--ifa-800); --color-purple-800: var(--ifa-800);
+  --color-indigo-900: var(--ifa-900); --color-violet-900: var(--ifa-900); --color-purple-900: var(--ifa-900);
+  --color-indigo-950: var(--ifa-950); --color-violet-950: var(--ifa-950); --color-purple-950: var(--ifa-950);
+}
+
+/* The start-up screen: a slim bar that slides, and the logo easing in. */
+@keyframes ifa-slide { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+@keyframes ifa-rise { 0% { opacity: 0; transform: translateY(10px) scale(0.98); } 100% { opacity: 1; transform: none; } }
+@keyframes ifa-breathe { 0%, 100% { opacity: 0.45; transform: scale(1); } 50% { opacity: 0.8; transform: scale(1.06); } }
+.ifa-rise { animation: ifa-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ifa-breathe { animation: ifa-breathe 3.2s ease-in-out infinite; }
+.ifa-slide { animation: ifa-slide 1.5s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ifa-rise, .ifa-breathe, .ifa-slide { animation: none; }
+}
+
+/* The sign-in page is green in the original look; here it is charcoal with the logo's yellow. Only
+   the page's own scope is recoloured - green keeps its meaning (done, success) everywhere else. */
+html.brand-ifa .ifa-login {
+  --color-emerald-50: #fff9e6;  --color-emerald-100: #fff0bf; --color-emerald-200: #ffe38a; --color-emerald-300: #ffd24d;
+  --color-emerald-400: #fdb913; --color-emerald-500: #fdb913; --color-emerald-600: #363636; --color-emerald-700: #2d2c29;
+  --color-emerald-800: #2d2c29; --color-emerald-900: #1f1e1c; --color-emerald-950: #141412;
+  --color-teal-800: #2d2c29;    --color-teal-900: #1f1e1c;
+  --color-cyan-400: #ff9f1c;
+}
+html.brand-ifa .ifa-login button.bg-emerald-600 { background-color: var(--ifa-yellow); color: var(--ifa-charcoal); }
+html.brand-ifa .ifa-login button.bg-emerald-600:hover { background-color: #ffc83a; }
+html.brand-ifa .ifa-login button.bg-emerald-600:active { background-color: var(--ifa-yellow-deep); }
+html.brand-ifa .ifa-login .text-emerald-600 { color: var(--ifa-charcoal); font-weight: 700; }
+html.brand-ifa.dark .ifa-login .dark\:text-emerald-400 { color: var(--ifa-yellow); }

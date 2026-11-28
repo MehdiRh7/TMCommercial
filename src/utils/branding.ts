@@ -2,10 +2,12 @@
 // (GET /api/platform/branding, readable before sign-in). Nothing set: the product's own.
 import { useSyncExternalStore } from 'react';
 import { NEXUS_API_BASE_URL, apiRequest } from '../services/nexusApi';
+import { BRAND_IFA, IFA_NAME } from '../config/brand';
 
-export const DEFAULT_SYSTEM_NAME = 'مدیریت وظایف (TM)';
-export const DEFAULT_LOGO = '/tm-logo.png';
-const DEFAULT_FAVICON = '/favicon.svg';
+export const DEFAULT_SYSTEM_NAME = BRAND_IFA ? IFA_NAME : 'مدیریت وظایف (TM)';
+// A square image (it is shown in square slots): the IFA mark, or the TM logo.
+export const DEFAULT_LOGO = BRAND_IFA ? '/brand/icon-512.png' : '/tm-logo.png';
+const DEFAULT_FAVICON = BRAND_IFA ? '/brand/favicon.png' : '/favicon.svg';
 const CACHE_KEY = 'tm_branding_v1';
 // The last branding the server gave (name and images), so a reload shows the administrator's logo at once
 // instead of the product's own for a moment.

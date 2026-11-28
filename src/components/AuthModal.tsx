@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BRAND_IFA } from '../config/brand';
 import { CalendarDays, KanbanSquare, MessagesSquare, Network, LogIn, KeyRound, User as UserIcon, AlertCircle, X, Loader2, Eye, EyeOff, CheckCircle2, ArrowRight, Mail, RefreshCw, ShieldCheck } from 'lucide-react';
 import { AppTheme } from '../types';
 import { completeLoginPB, confirmPasswordResetPB, loginPB, requestPasswordResetPB, verifyPasswordResetCodePB } from '../services/dataService';
@@ -295,9 +296,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
 
-  const loginLogo = brand.hasCustomLogo ? brand.logo : '/login-logo.jpg';
+  // The commercial look shows its own wide logo (unless the administrator set one); the original look the old emblem.
+  const loginLogo = brand.hasCustomLogo ? brand.logo : BRAND_IFA ? '/brand/ifa-logo.png' : '/login-logo.jpg';
+  const wideLogo = BRAND_IFA && !brand.hasCustomLogo;
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto lg:overflow-hidden animate-in fade-in duration-200" data-testid="login-page">
+    <div className={`fixed inset-0 z-50 overflow-y-auto lg:overflow-hidden animate-in fade-in duration-200${BRAND_IFA ? ' ifa-login' : ''}`} data-testid="login-page">
       {/* Background: deep green with soft glows and small white lights drifting like stars. */}
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none bg-gradient-to-br from-emerald-950 via-teal-900 to-indigo-950" />
       <div aria-hidden="true" className="fixed -top-32 -start-24 w-[34rem] h-[34rem] rounded-full bg-emerald-400/25 blur-3xl pointer-events-none" />
@@ -333,7 +336,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <X className="w-5 h-5" />
                 </button>
               )}
-              <img src={loginLogo} style={{ visibility: brand.ready ? 'visible' : 'hidden' }} alt="لوگو" className="lg:hidden mx-auto mb-3 w-20 h-20 object-contain" />
+              <img src={loginLogo} style={{ visibility: brand.ready ? 'visible' : 'hidden' }} alt="لوگو" className={wideLogo ? 'lg:hidden mx-auto mb-3 w-44 h-auto' : 'lg:hidden mx-auto mb-3 w-20 h-20 object-contain'} />
               <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-emerald-600 to-emerald-800 text-white flex items-center justify-center shadow-lg shadow-emerald-900/20">
                 <UserIcon className="w-8 h-8" />
               </div>
@@ -708,11 +711,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* The brand side (on the left in RTL) */}
         <aside className="hidden lg:flex flex-1 flex-col items-center justify-center gap-[clamp(0.5rem,2vh,1.25rem)] px-10 py-4 text-center lg:h-full lg:min-h-0 overflow-hidden" data-testid="login-brand">
-          <div className="w-[min(14rem,24vh)] h-[min(14rem,24vh)] shrink-0 rounded-full bg-white shadow-2xl shadow-black/30 ring-8 ring-white/15 flex items-center justify-center overflow-hidden">
-            <img src={loginLogo} style={{ visibility: brand.ready ? 'visible' : 'hidden' }} alt="لوگوی سامانه" className="w-[88%] h-[88%] object-contain" />
-          </div>
+          {wideLogo ? (
+            // The wide logo already says the name: a white card for it, no name under it.
+            <div className="shrink-0 rounded-3xl bg-white shadow-2xl shadow-black/30 ring-8 ring-white/10 px-8 py-6 w-[min(24rem,90%)]">
+              <img src={loginLogo} style={{ visibility: brand.ready ? 'visible' : 'hidden' }} alt="لوگوی سامانه" className="w-full h-auto" />
+            </div>
+          ) : (
+            <div className="w-[min(14rem,24vh)] h-[min(14rem,24vh)] shrink-0 rounded-full bg-white shadow-2xl shadow-black/30 ring-8 ring-white/15 flex items-center justify-center overflow-hidden">
+              <img src={loginLogo} style={{ visibility: brand.ready ? 'visible' : 'hidden' }} alt="لوگوی سامانه" className="w-[88%] h-[88%] object-contain" />
+            </div>
+          )}
           <div>
-            <p className="brand-display text-[clamp(2rem,7vh,3rem)] font-semibold text-white leading-tight tracking-wide drop-shadow-sm">{brand.name}</p>
+            {!wideLogo && <p className="brand-display text-[clamp(2rem,7vh,3rem)] font-semibold text-white leading-tight tracking-wide drop-shadow-sm">{brand.name}</p>}
             <p className="mt-1 text-sm font-semibold text-emerald-100/80">سامانه یکپارچه وظایف، جلسات و ساختار سازمانی</p>
           </div>
           <LoginClock />

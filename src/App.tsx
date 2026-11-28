@@ -16,6 +16,9 @@ import { DesktopSidebar } from './components/DesktopSidebar';
 import type { ThemeMode } from './components/SettingsModal';
 
 import { UserWelcomeModal } from './components/UserWelcomeModal';
+import { IfaSplash } from './components/brand/IfaSplash';
+import { IfaWelcome } from './components/brand/IfaWelcome';
+import { BRAND_IFA } from './config/brand';
 import { AuthModal } from './components/AuthModal';
 import { PageViewLoader } from './components/PageViewLoader';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -107,6 +110,9 @@ const PAGE_TITLES: Record<string, string> = {
   unplaced: 'کارتابل افراد بدون پست',
   settings: 'تنظیمات و پروفایل',
 };
+
+// The welcome dashboard of the commercial look (config/brand.ts), or the original one.
+const WelcomeScreen = BRAND_IFA ? IfaWelcome : UserWelcomeModal;
 
 export default function App() {
   const brand = useBranding();
@@ -1463,6 +1469,7 @@ export default function App() {
 
   // App Initial Splash Screen with Spinning App Logo & Progress Bar
   if (isLoading) {
+    if (BRAND_IFA) return <IfaSplash />;
     return (
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-emerald-950 via-teal-900 to-indigo-950 text-white font-sans dir-rtl select-none transition-opacity duration-300 overflow-hidden">
         {/* Aurora glows, matching the sign-in page */}
@@ -1521,7 +1528,7 @@ export default function App() {
 
       {/* Startup Summary Welcome Modal (Priority 1 Overlay) */}
       {isWelcomeModalOpen && (
-        <UserWelcomeModal
+        <WelcomeScreen
           isOpen={isWelcomeModalOpen}
           onClose={() => setIsWelcomeModalOpen(false)}
           currentUser={currentUser}
