@@ -297,10 +297,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   // The commercial look shows its own wide logo (unless the administrator set one); the original look the old emblem.
-  const loginLogo = brand.hasCustomLogo ? brand.logo : BRAND_IFA ? '/brand/ifa-logo.png' : '/login-logo.jpg';
+  const loginLogo = brand.hasCustomLogo ? brand.logo : BRAND_IFA ? '/brand/ifa-mark-original.png' : '/login-logo.jpg';
   const wideLogo = BRAND_IFA && !brand.hasCustomLogo;
   return (
     <div className={`fixed inset-0 z-50 overflow-y-auto lg:overflow-hidden animate-in fade-in duration-200${BRAND_IFA ? ' ifa-login' : ''}`} data-testid="login-page">
+      {BRAND_IFA ? (
+        // The commercial look: a warm page (the same as behind the app's cards), nothing else.
+        <div aria-hidden="true" className="fixed inset-0 pointer-events-none" style={{ background: 'var(--ifa-page)' }} />
+      ) : (
+        <>
       {/* Background: deep green with soft glows and small white lights drifting like stars. */}
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none bg-gradient-to-br from-emerald-950 via-teal-900 to-indigo-950" />
       <div aria-hidden="true" className="fixed -top-32 -start-24 w-[34rem] h-[34rem] rounded-full bg-emerald-400/25 blur-3xl pointer-events-none" />
@@ -321,10 +326,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <div className="absolute top-[75%] right-[25%] w-3 h-3 rounded-full bg-white shadow-[0_0_9px_rgba(255,255,255,0.9)] animate-float-3" />
       </div>
 
-      <div className="relative min-h-full lg:min-h-0 lg:h-full flex flex-col lg:flex-row">
+        </>
+      )}
+
+      <div className={BRAND_IFA
+        // The commercial look: the form and the logo are two cards of the same height, side by side in the middle of the page.
+        ? 'relative min-h-full flex flex-col lg:grid lg:grid-cols-[28rem_27rem] lg:gap-6 lg:content-center lg:justify-center lg:h-full'
+        : 'relative min-h-full lg:min-h-0 lg:h-full flex flex-col lg:flex-row'}>
         {/* The sign-in side (on the right in RTL) */}
-        <main className="flex-1 flex items-center justify-center p-4 sm:p-8 lg:flex-none lg:w-[46%] lg:h-full lg:min-h-0 lg:p-6">
-          <div className="relative z-10 w-full max-w-md lg:max-h-full bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-white/60 dark:border-slate-800 overflow-hidden text-right flex flex-col">
+        <main className={BRAND_IFA ? 'flex-1 flex items-stretch justify-center p-4 sm:p-8 lg:p-0' : 'flex-1 flex items-center justify-center p-4 sm:p-8 lg:flex-none lg:w-[46%] lg:h-full lg:min-h-0 lg:p-6'}>
+          <div className={`relative z-10 w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border overflow-hidden text-right flex flex-col ${BRAND_IFA ? 'lg:max-w-none justify-center shadow-[var(--ifa-card-shadow)] border-[var(--ifa-card-border)] dark:border-slate-800' : 'lg:max-h-full shadow-2xl border-white/60 dark:border-slate-800'}`}>
             <div className="relative px-6 pt-8 pb-3 text-center shrink-0">
               {canClose && (
                 <button
@@ -336,8 +347,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <X className="w-5 h-5" />
                 </button>
               )}
-              <img src={loginLogo} style={{ visibility: brand.ready ? 'visible' : 'hidden' }} alt="لوگو" className={wideLogo ? 'lg:hidden mx-auto mb-3 w-44 h-auto' : 'lg:hidden mx-auto mb-3 w-20 h-20 object-contain'} />
-              <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-emerald-600 to-emerald-800 text-white flex items-center justify-center shadow-lg shadow-emerald-900/20">
+              <img src={loginLogo} style={{ visibility: brand.ready ? 'visible' : 'hidden' }} alt="لوگو" className={wideLogo ? 'lg:hidden mx-auto mb-3 h-36 w-auto mix-blend-multiply dark:mix-blend-normal' : 'lg:hidden mx-auto mb-3 w-20 h-20 object-contain'} />
+              <div className={`mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-emerald-600 to-emerald-800 text-white items-center justify-center shadow-lg shadow-emerald-900/20 ${wideLogo ? 'hidden lg:flex' : 'flex'}`}>
                 <UserIcon className="w-8 h-8" />
               </div>
               <h1 className="mt-4 text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">{mode === 'forgot' ? 'بازیابی رمز عبور' : 'ورود به سیستم'}</h1>
@@ -709,7 +720,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
         </main>
 
-        {/* The brand side (on the left in RTL) */}
+        {BRAND_IFA ? (
+          // The commercial look: the logo, as it is, in a card as tall as the sign-in card; the line under it.
+          <aside className="hidden lg:flex flex-col items-center justify-center gap-4 p-8 rounded-3xl bg-white dark:bg-slate-900 border border-[var(--ifa-card-border)] dark:border-slate-800 shadow-[var(--ifa-card-shadow)]" style={{ backgroundImage: 'none' }} data-testid="login-brand">
+            <div className="relative flex-1 min-h-[22rem] w-full flex items-center justify-center">
+              <img
+                src={loginLogo}
+                style={{ visibility: brand.ready ? 'visible' : 'hidden' }}
+                alt={brand.name}
+                className="ifa-rise max-h-[30rem] w-auto max-w-full object-contain"
+                draggable={false}
+              />
+            </div>
+            <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 text-center">سامانه یکپارچه وظایف، جلسات و ساختار سازمانی</p>
+          </aside>
+        ) : (
         <aside className="hidden lg:flex flex-1 flex-col items-center justify-center gap-[clamp(0.5rem,2vh,1.25rem)] px-10 py-4 text-center lg:h-full lg:min-h-0 overflow-hidden" data-testid="login-brand">
           {wideLogo ? (
             // The wide logo already says the name: a white card for it, no name under it.
@@ -743,6 +768,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             ))}
           </div>
         </aside>
+        )}
       </div>
     </div>
   );
