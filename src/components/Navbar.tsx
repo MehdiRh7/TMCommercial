@@ -92,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const initial = currentUser?.name ? currentUser.name.trim().charAt(0) : '';
 
   return (
-    <header className={`app-header sticky top-0 z-20 h-16 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-[margin] ${sidebarOpen ? 'lg:mr-64' : ''}`}>
+    <header data-sidebar={sidebarOpen ? 'open' : 'closed'} className={`app-header sticky top-0 z-20 h-16 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-[margin] ${sidebarOpen ? 'lg:mr-64' : ''}`}>
       <div className="h-full flex items-center gap-2 sm:gap-3 px-3 sm:px-5">
         {/* Brand where the sidebar does not show it */}
         <div className={`flex items-center gap-2.5 shrink-0 ${sidebarOpen ? 'lg:hidden' : ''}`}>

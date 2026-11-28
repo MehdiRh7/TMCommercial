@@ -1519,7 +1519,7 @@ export default function App() {
 
   return (
     <TaskTitleContext.Provider value={taskTitleById}>
-    <div className={`min-h-dvh bg-pattern-${appColorTheme || 'default'} palette-${appColorPalette || 'indigo'} text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200`}>
+    <div className={`app-root min-h-dvh bg-pattern-${appColorTheme || 'default'} palette-${appColorPalette || 'indigo'} text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200`}>
       
       {/* Session limits: warns before an idle sign-out, asks for the password at the absolute limit. */}
       {currentUser && !isAuthModalOpen && (
@@ -1575,8 +1575,8 @@ export default function App() {
 
 
       {/* Main Container with Right Desktop Sidebar */}
-      <div className="flex-1 w-full px-3 sm:px-5 lg:pr-0 lg:pl-6 pt-5 pb-4">
-        <div className="flex flex-col lg:flex-row gap-6 items-start">
+      <div className="app-shell-wrap flex-1 w-full px-3 sm:px-5 lg:pr-0 lg:pl-6 pt-5 pb-4">
+        <div className="app-shell flex flex-col lg:flex-row gap-6 items-start">
           
           {/* Desktop Sidebar (Renders on Right Side in RTL) */}
           <DesktopSidebar
@@ -1599,7 +1599,7 @@ export default function App() {
 
 
           {/* Main Content Workspace */}
-          <main className="flex-1 w-full lg:w-auto min-w-0">
+          <main className="app-main flex-1 w-full lg:w-auto min-w-0">
         
         {/* Error Alert */}
         {pbError && (

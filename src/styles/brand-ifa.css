@@ -96,3 +96,68 @@ html.brand-ifa .ifa-login button.bg-emerald-600:hover { background-color: #ffc83
 html.brand-ifa .ifa-login button.bg-emerald-600:active { background-color: var(--ifa-yellow-deep); }
 html.brand-ifa .ifa-login .text-emerald-600 { color: var(--ifa-charcoal); font-weight: 700; }
 html.brand-ifa.dark .ifa-login .dark\:text-emerald-400 { color: var(--ifa-yellow); }
+
+/* ---------------------------------------------------------------------------------------------
+   The page shell (desktop): a warm page behind two separate cards - the menu on the right, and the
+   system (its top bar and the page) on the left of it - with a gap between them, as in the reference.
+   Small screens keep the original layout.
+   --------------------------------------------------------------------------------------------- */
+html.brand-ifa {
+  --ifa-page: #efede7;
+  --ifa-card: #ffffff;
+  --ifa-card-border: #e6e3da;
+  --ifa-card-shadow: 0 1px 2px rgb(31 30 28 / 0.05), 0 10px 30px -12px rgb(31 30 28 / 0.14);
+}
+html.brand-ifa.dark {
+  --ifa-page: #121110;
+  --ifa-card: #1d1c1a;
+  --ifa-card-border: #2f2d29;
+  --ifa-card-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 34px -14px rgb(0 0 0 / 0.6);
+}
+html.brand-ifa body, html.brand-ifa .app-root { background-color: var(--ifa-page); background-image: none; }
+
+/* Primary buttons are yellow with charcoal text, whatever the component calls them (bg-indigo-600 ...). */
+html.brand-ifa .bg-indigo-600,
+html.brand-ifa [class*="from-indigo-600"] {
+  background-color: var(--ifa-yellow);
+  background-image: none;
+  color: var(--ifa-charcoal);
+}
+html.brand-ifa .bg-indigo-600:hover:not(:disabled),
+html.brand-ifa .hover\:bg-indigo-700:hover:not(:disabled),
+html.brand-ifa [class*="from-indigo-600"]:hover:not(:disabled) { background-color: #ffc83a; }
+html.brand-ifa .bg-indigo-600 .text-white,
+html.brand-ifa [class*="from-indigo-600"] .text-white { color: inherit; }
+
+@media (min-width: 1024px) {
+  html.brand-ifa .app-sidebar {
+    top: 12px; bottom: 12px; right: 12px;
+    background: var(--ifa-card);
+    border: 1px solid var(--ifa-card-border);
+    border-radius: 24px;
+    box-shadow: var(--ifa-card-shadow);
+  }
+  html.brand-ifa .app-shell-wrap { padding: 0 12px 12px 12px; }
+  html.brand-ifa .app-shell { gap: 12px; }
+
+  /* The top bar and the page are one card: the bar is its rounded top, the page its body. */
+  html.brand-ifa .app-header {
+    margin: 12px 12px 0 12px;
+    background: var(--ifa-card);
+    backdrop-filter: none;
+    border: 1px solid var(--ifa-card-border);
+    border-bottom-color: var(--ifa-card-border);
+    border-radius: 24px 24px 0 0;
+    box-shadow: var(--ifa-card-shadow);
+  }
+  html.brand-ifa .app-header[data-sidebar="open"] { margin-right: calc(16rem + 24px); /* the sidebar width, its 12px offset and the 12px gap */ }
+  html.brand-ifa .app-main {
+    background: var(--ifa-card);
+    border: 1px solid var(--ifa-card-border);
+    border-top: 0;
+    border-radius: 0 0 24px 24px;
+    box-shadow: var(--ifa-card-shadow);
+    padding: 24px;
+    min-height: calc(100dvh - 64px - 24px - 12px);
+  }
+}
