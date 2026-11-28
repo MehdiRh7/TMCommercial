@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BRAND_IFA } from '../config/brand';
+import { IfaCardBlobs, IfaPageBlobs } from './brand/IfaLoginArt';
 import { CalendarDays, KanbanSquare, MessagesSquare, Network, LogIn, KeyRound, User as UserIcon, AlertCircle, X, Loader2, Eye, EyeOff, CheckCircle2, ArrowRight, Mail, RefreshCw, ShieldCheck } from 'lucide-react';
 import { AppTheme } from '../types';
 import { completeLoginPB, confirmPasswordResetPB, loginPB, requestPasswordResetPB, verifyPasswordResetCodePB } from '../services/dataService';
@@ -297,13 +298,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   // The commercial look shows its own wide logo (unless the administrator set one); the original look the old emblem.
-  const loginLogo = brand.hasCustomLogo ? brand.logo : BRAND_IFA ? '/brand/ifa-mark-original.png' : '/login-logo.jpg';
-  const wideLogo = BRAND_IFA && !brand.hasCustomLogo;
+  // The commercial look always shows its wide logo here; the original look the administrator's, or the old emblem.
+  const loginLogo = BRAND_IFA ? '/brand/ifa-logo.png' : brand.hasCustomLogo ? brand.logo : '/login-logo.jpg';
+  const wideLogo = BRAND_IFA;
   return (
     <div className={`fixed inset-0 z-50 overflow-y-auto lg:overflow-hidden animate-in fade-in duration-200${BRAND_IFA ? ' ifa-login' : ''}`} data-testid="login-page">
       {BRAND_IFA ? (
-        // The commercial look: a warm page (the same as behind the app's cards), nothing else.
-        <div aria-hidden="true" className="fixed inset-0 pointer-events-none" style={{ background: 'var(--ifa-card)' }} />
+        // The commercial look: a white page with soft yellow shapes (desktop).
+        <IfaPageBlobs />
       ) : (
         <>
       {/* Background: deep green with soft glows and small white lights drifting like stars. */}
@@ -334,8 +336,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         ? 'relative min-h-full flex flex-col lg:flex-row lg:h-full'
         : 'relative min-h-full lg:min-h-0 lg:h-full flex flex-col lg:flex-row'}>
         {/* The sign-in side (on the right in RTL) */}
-        <main className={BRAND_IFA ? 'flex-1 flex items-center justify-center p-6 sm:p-10' : 'flex-1 flex items-center justify-center p-4 sm:p-8 lg:flex-none lg:w-[46%] lg:h-full lg:min-h-0 lg:p-6'}>
-          <div className={`relative z-10 w-full max-w-md ${BRAND_IFA ? '' : 'bg-white dark:bg-slate-900'} rounded-3xl border overflow-hidden text-right flex flex-col ${BRAND_IFA ? 'max-w-sm !bg-transparent border-transparent shadow-none' : 'lg:max-h-full shadow-2xl border-white/60 dark:border-slate-800'}`}>
+        <main className={BRAND_IFA ? 'flex-1 flex items-center justify-center p-4 sm:p-8 lg:p-12' : 'flex-1 flex items-center justify-center p-4 sm:p-8 lg:flex-none lg:w-[46%] lg:h-full lg:min-h-0 lg:p-6'}>
+          <div className={`relative z-10 w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border overflow-hidden text-right flex flex-col ${BRAND_IFA ? 'isolate max-w-md !rounded-[2rem] border-slate-100 dark:border-slate-800 shadow-[0_20px_60px_-20px_rgba(54,54,54,0.25)]' : 'lg:max-h-full shadow-2xl border-white/60 dark:border-slate-800'}`}>
+            {BRAND_IFA && <IfaCardBlobs />}
             <div className="relative px-6 pt-8 pb-3 text-center shrink-0">
               {canClose && (
                 <button
@@ -347,12 +350,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <X className="w-5 h-5" />
                 </button>
               )}
-              <img src={loginLogo} style={{ visibility: brand.ready ? 'visible' : 'hidden' }} alt="لوگو" className={BRAND_IFA ? 'lg:hidden mx-auto mb-3 h-36 w-auto max-w-full object-contain mix-blend-multiply dark:mix-blend-normal' : 'lg:hidden mx-auto mb-3 w-20 h-20 object-contain'} />
+              <img src={loginLogo} style={{ visibility: brand.ready ? 'visible' : 'hidden' }} alt="لوگو" className={BRAND_IFA ? 'mx-auto mb-5 h-24 w-auto max-w-full object-contain mix-blend-multiply dark:mix-blend-normal dark:bg-white dark:rounded-2xl dark:px-3' : 'lg:hidden mx-auto mb-3 w-20 h-20 object-contain'} />
               <div className={`mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-emerald-600 to-emerald-800 text-white items-center justify-center shadow-lg shadow-emerald-900/20 ${BRAND_IFA ? 'hidden' : 'flex'}`}>
                 <UserIcon className="w-8 h-8" />
               </div>
               <h1 className="mt-4 text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">{mode === 'forgot' ? 'بازیابی رمز عبور' : 'ورود به سیستم'}</h1>
-              <h2 className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">{brand.name}</h2>
+              <h2 className={BRAND_IFA ? 'text-sm font-semibold text-slate-500 dark:text-slate-400 mt-1.5' : 'text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1'}>{BRAND_IFA ? 'مدیریت وظایف (TM)' : brand.name}</h2>
             </div>
 
             <div className="p-6 pt-3">
@@ -721,26 +724,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </main>
 
         {BRAND_IFA ? (
-          // The commercial look: a charcoal panel, the logo (as it is) on a white tile, the line and what the system does.
-          <aside className="hidden lg:flex flex-1 m-3 relative overflow-hidden rounded-[2rem] flex-col items-center justify-center gap-7 px-10 py-8 text-center" style={{ background: '#2b2a28' }} data-testid="login-brand">
-            <div aria-hidden="true" className="absolute -top-24 -start-24 w-[28rem] h-[28rem] rounded-full blur-3xl" style={{ background: 'rgba(253,185,19,0.15)' }} />
-            <div aria-hidden="true" className="absolute -bottom-32 -end-20 w-[26rem] h-[26rem] rounded-full blur-3xl" style={{ background: 'rgba(253,185,19,0.09)' }} />
-            <div className="relative rounded-[2rem] bg-white p-5 shadow-2xl shadow-black/40 ifa-rise" style={{ height: 'min(56vh, 31rem)' }}>
-              <img
-                src={loginLogo}
-                style={{ visibility: brand.ready ? 'visible' : 'hidden' }}
-                alt={brand.name}
-                className="h-full w-auto object-contain"
-                draggable={false}
-              />
-            </div>
-            <div className="relative space-y-4">
-              <p className="text-lg font-extrabold text-white">سامانه یکپارچه وظایف، جلسات و ساختار سازمانی</p>
-              <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-semibold text-white/80">
-                {['مدیریت وظایف و پروژه‌ها', 'تقویم و جلسات', 'ساختار سازمانی', 'گفتگوی تیمی'].map((item) => (
-                  <li key={item} className="inline-flex items-center gap-2"><span className="w-2 h-2 rounded-full" style={{ background: 'var(--ifa-yellow)' }} />{item}</li>
-                ))}
-              </ul>
+          // The commercial look: a short line on the white page, nothing else.
+          <aside className="hidden lg:flex flex-1 items-center justify-center px-12 py-10" data-testid="login-brand">
+            <div className="relative max-w-md text-right ifa-rise">
+              <span className="block w-14 h-1.5 rounded-full mb-6" style={{ background: 'var(--ifa-yellow)' }} />
+              <h2 className="text-5xl xl:text-6xl font-black leading-[1.25] text-slate-900 dark:text-white">کارها را<br />ساده پیش ببر</h2>
+              <p className="mt-5 text-lg text-slate-500 dark:text-slate-400">وظایف، جلسات و تیم؛ همه در یک‌جا.</p>
             </div>
           </aside>
         ) : (
