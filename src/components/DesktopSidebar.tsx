@@ -116,7 +116,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         className={`app-sidebar hidden lg:flex flex-col ${SIDEBAR_WIDTH_CLASS} fixed top-0 right-0 bottom-0 z-30 bg-white dark:bg-slate-900 border-l border-slate-200/80 dark:border-slate-800`}
       >
         {/* Brand */}
-        <div className={`flex items-center gap-3 px-4 shrink-0 ${wideLogo ? 'h-28' : 'h-16'}`}>
+        <div className={`flex items-center gap-3 px-4 shrink-0 ${wideLogo ? 'h-28' : BRAND_IFA ? 'h-24' : 'h-16'}`}>
           {wideLogo ? (
             // The commercial look: the wide logo (on white, so it sits on a white plate in the dark theme), the product under it.
             <div className="min-w-0 flex-1 flex flex-col items-start gap-1">
@@ -125,11 +125,12 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
             </div>
           ) : (
             <>
+              {/* object-contain: the administrator's logo may be tall or wide, it is shown whole */}
               <img
                 src={brand.logo}
                 style={{ visibility: brand.ready ? 'visible' : 'hidden' }}
                 alt=""
-                className="w-10 h-10 rounded-xl object-cover shrink-0"
+                className={BRAND_IFA ? 'h-16 w-auto max-w-[5rem] rounded-xl object-contain shrink-0' : 'w-10 h-10 rounded-xl object-cover shrink-0'}
               />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-extrabold leading-5 text-slate-900 dark:text-white line-clamp-2" title={brand.name}>{brand.name}</p>

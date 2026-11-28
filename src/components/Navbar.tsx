@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { BRAND_IFA } from '../config/brand';
 import { LogIn, Bell, CircleHelp, BookOpen, User as UserIcon, CalendarDays, LogOut, Search, Moon, Sun, ChevronDown, PanelRightOpen } from 'lucide-react';
 import { toPersianDigits } from '../utils/helpers';
 import { User as UserType, AppTheme, AppColorPalette } from '../types';
@@ -102,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
           <button type="button" onClick={onOpenWelcomeModal} className="flex items-center gap-2.5 cursor-pointer" title="خلاصهٔ وضعیت">
-            <img src={brand.logo} style={{ visibility: brand.ready ? 'visible' : 'hidden' }} alt="" className="w-9 h-9 rounded-xl object-cover" />
+            <img src={brand.logo} style={{ visibility: brand.ready ? 'visible' : 'hidden' }} alt="" className={BRAND_IFA ? 'h-10 w-auto max-w-[3rem] rounded-xl object-contain' : 'w-9 h-9 rounded-xl object-cover'} />
             <span className="hidden sm:block text-base font-extrabold text-slate-900 dark:text-white whitespace-nowrap">{brand.name}</span>
           </button>
         </div>
