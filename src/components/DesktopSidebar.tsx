@@ -61,7 +61,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
 }) => {
   const brand = useBranding();
   if (!isOpen) return null;
-  const wideLogo = BRAND_IFA && !brand.hasCustomLogo;
 
   const work: NavItem[] = [
     { tab: 'kanban', label: 'بورد فعالیت‌ها', icon: Kanban },
@@ -116,28 +115,19 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         className={`app-sidebar hidden lg:flex flex-col ${SIDEBAR_WIDTH_CLASS} fixed top-0 right-0 bottom-0 z-30 bg-white dark:bg-slate-900 border-l border-slate-200/80 dark:border-slate-800`}
       >
         {/* Brand */}
-        <div className={`flex items-center gap-3 px-4 shrink-0 ${wideLogo ? 'h-28' : BRAND_IFA ? 'h-24' : 'h-16'}`}>
-          {wideLogo ? (
-            // The commercial look: the wide logo (on white, so it sits on a white plate in the dark theme), the product under it.
-            <div className="min-w-0 flex-1 flex flex-col items-start gap-1">
-              <span className="rounded-xl bg-white px-1.5 py-0.5"><img src="/brand/ifa-logo.png" alt={brand.name} className="h-11 w-auto" /></span>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">مدیریت وظایف (TM)</p>
-            </div>
-          ) : (
-            <>
-              {/* object-contain: the administrator's logo may be tall or wide, it is shown whole */}
-              <img
-                src={brand.logo}
-                style={{ visibility: brand.ready ? 'visible' : 'hidden' }}
-                alt=""
-                className={BRAND_IFA ? 'h-16 w-auto max-w-[5rem] rounded-xl object-contain shrink-0' : 'w-10 h-10 rounded-xl object-cover shrink-0'}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-extrabold leading-5 text-slate-900 dark:text-white line-clamp-2" title={brand.name}>{brand.name}</p>
-                <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">مدیریت یکپارچهٔ فعالیت‌ها</p>
-              </div>
-            </>
-          )}
+        <div className={`flex items-center gap-3 px-4 shrink-0 ${BRAND_IFA ? 'h-24' : 'h-16'}`}>
+          {/* object-contain: the administrator's logo may be tall or wide, it is shown whole */}
+          <img
+            src={brand.logo}
+            style={{ visibility: brand.ready ? 'visible' : 'hidden' }}
+            alt=""
+            className={BRAND_IFA ? 'h-16 w-auto max-w-[5rem] rounded-xl object-contain shrink-0' : 'w-10 h-10 rounded-xl object-cover shrink-0'}
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-extrabold leading-5 text-slate-900 dark:text-white line-clamp-2" title={brand.name}>{brand.name}</p>
+            <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">مدیریت یکپارچهٔ فعالیت‌ها</p>
+          </div>
+
           {onToggleOpen && (
             <button
               type="button"
