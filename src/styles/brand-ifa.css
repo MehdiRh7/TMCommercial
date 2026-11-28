@@ -151,6 +151,8 @@ html.brand-ifa [class*="from-indigo-600"] .text-white { color: inherit; }
     box-shadow: var(--ifa-card-shadow);
   }
   html.brand-ifa .app-header[data-sidebar="open"] { margin-right: calc(16rem + 24px); /* the sidebar width, its 12px offset and the 12px gap */ }
+  /* The copyright line is inside the card (App.tsx), so nothing hangs below it and a short page does not scroll. */
+  html.brand-ifa .app-footer { display: none; }
   html.brand-ifa .app-main {
     background: var(--ifa-card);
     border: 1px solid var(--ifa-card-border);
@@ -158,6 +160,8 @@ html.brand-ifa [class*="from-indigo-600"] .text-white { color: inherit; }
     border-radius: 0 0 24px 24px;
     box-shadow: var(--ifa-card-shadow);
     padding: 24px;
+    display: flex;
+    flex-direction: column;
     /* ends where the menu card ends: the page minus the top bar's 12px margin and 64px, and the 12px at the bottom */
     min-height: calc(100dvh - 88px);
   }

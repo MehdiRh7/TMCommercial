@@ -1811,6 +1811,12 @@ export default function App() {
           </>
         )}
 
+            {/* The commercial look (desktop): the line sits at the foot of the page card, so a short page does not scroll. */}
+            {BRAND_IFA && (
+              <p className="app-card-footer hidden lg:block mt-auto pt-6 text-center text-xs text-slate-400 dark:text-slate-500 select-none">
+                تمام حقوق برای شرکت مدیریت پروژه پارس محفوظ است
+              </p>
+            )}
           </main>
         </div>
       </div>
@@ -1819,7 +1825,7 @@ export default function App() {
           pages the flex-1 main container above pushes it to the bottom of the screen. While the
           fixed desktop sidebar is open, it sits in the main column (sidebar 12rem + gap 1.5rem +
           page padding 0.75rem) so the sidebar never covers it. */}
-      <footer className={`w-full px-3 sm:px-5 pt-4 pb-24 lg:pb-5 ${isDesktopSidebarOpen ? 'lg:pr-[17.5rem]' : ''}`}>
+      <footer className={`app-footer w-full px-3 sm:px-5 pt-4 pb-24 lg:pb-5 ${isDesktopSidebarOpen ? 'lg:pr-[17.5rem]' : ''}`}>
         <p className="text-center text-xs text-slate-400 dark:text-slate-500 select-none">
           تمام حقوق برای شرکت مدیریت پروژه پارس محفوظ است
         </p>
