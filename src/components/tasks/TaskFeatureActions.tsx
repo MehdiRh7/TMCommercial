@@ -8,7 +8,8 @@ import { userErrorMessage } from '../../utils/errorMessages';
 import { toPersianDigits } from '../../utils/helpers';
 import { can } from '../../utils/permissions';
 import { fetchAllUsersPB } from '../../services/dataService';
-import { fetchAssignableTeams } from '../../services/nexusApi';
+import { fetchAssignableTeams, getAssignmentLimit, getAssignablePosts, type AssignmentLimit, type AssignablePosts } from '../../services/nexusApi';
+import { useFeature, FEATURE } from '../../services/editionApi';
 import { addSubTasksInBulk, archiveTask, handOffTask, saveTaskAsTemplate, setTaskCustomStatus, TASK_FEATURE_PERMISSIONS } from '../../services/taskFeaturesApi';
 import { refreshTemplates, useCustomStatuses } from './taskLookups';
 
@@ -29,6 +30,10 @@ export const TaskFeatureActions: React.FC<{
   onArchived: () => void;
 }> = ({ task, currentUser, isManager, isResponsible, onArchived }) => {
   const [dialog, setDialog] = useState<DialogKind>(null);
+  const handoffOn = useFeature(FEATURE.handoff);
+  const subtasksOn = useFeature(FEATURE.bulkActions);
+  const templatesOn = useFeature(FEATURE.taskTemplates);
+  const archiveOn = useFeature(FEATURE.archive);
   const canEdit = can(currentUser, TASK_FEATURE_PERMISSIONS.edit);
   const canTemplate = can(currentUser, TASK_FEATURE_PERMISSIONS.manageTemplates);
   const finished = task.status === 'completed';
@@ -71,16 +76,16 @@ export const TaskFeatureActions: React.FC<{
     );
   }
   const btn = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer';
-  if (canEdit && (isManager || isResponsible) && !finished) {
+  if (handoffOn && canEdit && (isManager || isResponsible) && !finished) {
     buttons.push(<button key="handoff" type="button" className={btn} onClick={() => setDialog('handoff')}><Send className="w-3.5 h-3.5" />تحویل به دیگری</button>);
   }
-  if (canEdit && isManager && task.isProject) {
+  if (subtasksOn && canEdit && isManager && task.isProject) {
     buttons.push(<button key="subtasks" type="button" className={btn} onClick={() => setDialog('subtasks')}><ListPlus className="w-3.5 h-3.5" />افزودن چند زیرکار</button>);
   }
-  if (canTemplate) {
+  if (templatesOn && canTemplate) {
     buttons.push(<button key="template" type="button" className={btn} onClick={() => setDialog('template')}><BookmarkPlus className="w-3.5 h-3.5" />ذخیره به‌عنوان قالب</button>);
   }
-  if (canEdit && isManager) {
+  if (archiveOn && canEdit && isManager) {
     buttons.push(<button key="archive" type="button" className={btn} onClick={archive}><Archive className="w-3.5 h-3.5" />بایگانی</button>);
   }
   if (buttons.length === 0) return null;
@@ -137,12 +142,32 @@ const HandoffDialog: React.FC<{ task: Task; currentUser: User; onClose: () => vo
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // Whom the person may give work to - the same limits as the task form: the posts they may refer to where tasks go
+  // to posts, otherwise the people at their own level or below. Until known, nobody is offered.
+  const [limit, setLimit] = useState<AssignmentLimit | null>(null);
+  const [posts, setPosts] = useState<AssignablePosts | null>(null);
+  const [limitsKnown, setLimitsKnown] = useState(false);
   useEffect(() => {
     fetchAllUsersPB().then((list) => setUsers(list.filter((u) => u.id !== currentUser.id))).catch(() => setUsers([]));
     fetchAssignableTeams().then(setTeams).catch(() => setTeams([]));
+    Promise.all([getAssignmentLimit().catch(() => null), getAssignablePosts().catch(() => null)])
+      .then(([l, p]) => { setLimit(l); setPosts(p); })
+      .finally(() => setLimitsKnown(true));
   }, [currentUser.id]);
 
-  const sortedUsers = useMemo(() => [...users].sort((a, b) => (a.name || a.username).localeCompare(b.name || b.username, 'fa')), [users]);
+  const postOf = useMemo(() => {
+    const map = new Map<string, string>();
+    if (posts?.enabled) for (const p of posts.posts) if (p.holderUserId && !p.blocked) map.set(p.holderUserId, p.title);
+    return map;
+  }, [posts]);
+  const allowedUsers = useMemo(() => {
+    if (!limitsKnown) return [];
+    if (posts?.enabled) return users.filter((u) => postOf.has(u.id));
+    const blocked = new Set(limit?.blockedUserIds || []);
+    const allowed = limit?.allowedUserIds ? new Set(limit.allowedUserIds) : null;
+    return users.filter((u) => !blocked.has(u.id) && (!allowed || allowed.has(u.id)));
+  }, [users, limit, posts, postOf, limitsKnown]);
+  const sortedUsers = useMemo(() => [...allowedUsers].sort((a, b) => (a.name || a.username).localeCompare(b.name || b.username, 'fa')), [allowedUsers]);
 
   const save = async () => {
     if (!toUserId && !toGroupId) { setError('گیرندهٔ تحویل (فرد یا تیم) را مشخص کنید.'); return; }
@@ -170,7 +195,7 @@ const HandoffDialog: React.FC<{ task: Task; currentUser: User; onClose: () => vo
       <Field label="فرد گیرنده">
         <select id="handoff-user" className={inputClass} value={toUserId} onChange={(e) => setToUserId(e.target.value)}>
           <option value="">بدون تغییر مسئول</option>
-          {sortedUsers.map((u) => <option key={u.id} value={u.id}>{u.name || u.username}</option>)}
+          {sortedUsers.map((u) => <option key={u.id} value={u.id}>{(u.name || u.username) + (postOf.get(u.id) ? ` — ${postOf.get(u.id)}` : '')}</option>)}
         </select>
       </Field>
       {teams.length > 0 && (

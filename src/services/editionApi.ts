@@ -2,7 +2,7 @@
 // the server does not run are not shown: its routes answer 404 there. Until the answer is known (and when the server
 // has no such route, as on the hosts without the commercial edition) no feature is on.
 import { useSyncExternalStore } from 'react';
-import { apiRequest } from './nexusApi';
+import { apiRequest, NexusApiError } from './nexusApi';
 
 /** The names the server uses (NexusCore.Application/Editions/EditionFeatures.cs). */
 export const FEATURE = {
@@ -29,8 +29,9 @@ export async function loadEdition(): Promise<void> {
   try {
     const answer = await apiRequest<{ features?: string[] }>('GET', '/api/platform/edition', { cache: 'no-store' });
     set(answer?.features || []);
-  } catch {
-    set([]);
+  } catch (err) {
+    // A server without the edition route is not the commercial one; what every host has is the hand-over of a task.
+    set(err instanceof NexusApiError && err.httpStatus === 404 ? [FEATURE.handoff] : []);
   }
 }
 
