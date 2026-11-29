@@ -1,6 +1,7 @@
 // The organization's task settings that many Track 1 screens read (custom statuses, work types,
 // fields, templates). Kept in the lookup cache: one request shared by every card, refreshed after
 // a change in the settings tab.
+import { useFeature, FEATURE } from '../../services/editionApi';
 import { refreshLookup, useLookup } from '../../utils/lookupCache';
 import { listCustomFields, listCustomStatuses, listTemplates, listWorkTypes } from '../../services/taskFeaturesApi';
 import { formatToJalali, toPersianDigits } from '../../utils/helpers';
@@ -16,11 +17,11 @@ const KEYS = {
 
 const EMPTY: never[] = [];
 
-export const useCustomStatuses = () => useLookup<CustomStatus[]>(KEYS.statuses, listCustomStatuses, EMPTY).value;
-export const useWorkTypes = () => useLookup<WorkType[]>(KEYS.workTypes, listWorkTypes, EMPTY).value;
-export const useCustomFields = () => useLookup<CustomField[]>(KEYS.fields, listCustomFields, EMPTY).value;
+export const useCustomStatuses = () => useLookup<CustomStatus[]>(useFeature(FEATURE.customStatuses) ? KEYS.statuses : null, listCustomStatuses, EMPTY).value;
+export const useWorkTypes = () => useLookup<WorkType[]>(useFeature(FEATURE.workTypes) ? KEYS.workTypes : null, listWorkTypes, EMPTY).value;
+export const useCustomFields = () => useLookup<CustomField[]>(useFeature(FEATURE.workTypes) ? KEYS.fields : null, listCustomFields, EMPTY).value;
 /** Templates (null key: the user may not create tasks, so nothing is asked). */
-export const useTemplates = (enabled = true) => useLookup<TaskTemplate[]>(enabled ? KEYS.templates : null, listTemplates, EMPTY).value;
+export const useTemplates = (enabled = true) => useLookup<TaskTemplate[]>(enabled && useFeature(FEATURE.taskTemplates) ? KEYS.templates : null, listTemplates, EMPTY).value;
 
 export const refreshCustomStatuses = () => refreshLookup(KEYS.statuses, listCustomStatuses).catch(() => EMPTY);
 export const refreshWorkTypes = () => refreshLookup(KEYS.workTypes, listWorkTypes).catch(() => EMPTY);

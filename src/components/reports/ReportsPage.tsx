@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useFeature, FEATURE } from '../../services/editionApi';
 import { BarChart3, CalendarDays, ListChecks, Users } from 'lucide-react';
 import { Task, User } from '../../types';
 import { AdminCard } from '../admin/AdminUi';
@@ -41,7 +42,7 @@ export const ReportsPage: React.FC<{
             <BarChart3 className="w-6 h-6 text-indigo-600" /> گزارشات
           </h2>
           {/* The person's own scheduled digest by SMS/email (Track 2, CAT-195) */}
-          <ReportSchedulesButton />
+          {useFeature(FEATURE.reportSubscriptions) && <ReportSchedulesButton />}
         </div>
         <div className="flex gap-1 overflow-x-auto mt-4 border-b border-slate-200 dark:border-slate-800" role="tablist" aria-label="گزارشات">
           {tabs.map(({ id, label, icon: Icon }) => {

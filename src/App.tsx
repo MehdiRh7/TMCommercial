@@ -90,6 +90,7 @@ import { reportTabsFor } from './utils/reportTabs';
 import { isOrgStructureAvailable, orgStructureLookupKey, getSubstitutionInbox, getMyPlacement, SubstitutionInbox, ORG_STRUCTURE_PERMISSIONS } from './services/orgStructureApi';
 import { HiddenInfo, isActivePostSwitching, revertActivePost, setActivePostSwitching, setActivePostUser, setHeldPosts, taskInPosts, useActivePost } from './utils/activePost';
 import { readLookup, refreshLookup, useLookup } from './utils/lookupCache';
+import { loadEdition, resetEdition, featureOn, anyFeatureOn, useEdition, FEATURE } from './services/editionApi';
 import { can, canOpenTab, firstAllowedTab, PERMISSIONS } from './utils/permissions';
 import { userErrorMessage } from './utils/errorMessages';
 import { isTaskVisibleTo, responsibleIdsOf, responsibleNamesOf } from './utils/taskPeople';
@@ -456,6 +457,7 @@ export default function App() {
   useEffect(() => {
     function syncUserAndTasks() {
       if (getCurrentUser()) {
+        void loadEdition();
         refreshCurrentUserPB().then((liveUser) => {
           if (!liveUser) return;
           setCurrentUser(liveUser);
@@ -550,12 +552,24 @@ export default function App() {
   // «کارتابل افراد بدون پست»: for those who may place people, where the structure module exists.
   const orgAvailable = useLookup<boolean>(currentUserId ? orgStructureLookupKey(currentUserId) : null, isOrgStructureAvailable, false).value;
   const showUnplaced = !!orgAvailable && can(currentUser, ORG_STRUCTURE_PERMISSIONS.manageAssignments);
+  const editionVersion = useEdition();
+  // Commercial sections exist only on a server that runs the feature (otherwise its routes answer 404).
+  const tabFeatureOn = useCallback((tab: ActiveTab) => {
+    switch (tab) {
+      case 'requests': return featureOn(FEATURE.taskRequests);
+      case 'timesheets': return featureOn(FEATURE.timesheets);
+      case 'approvals': return anyFeatureOn(FEATURE.taskReview, FEATURE.timesheets);
+      case 'archive': return featureOn(FEATURE.archive);
+      default: return true;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editionVersion]);
   const canOpenSection = useCallback(
-    (tab: ActiveTab) => canOpenTab(currentUser, tab)
+    (tab: ActiveTab) => canOpenTab(currentUser, tab) && tabFeatureOn(tab)
       && (tab !== 'reports' || Object.values(reportTabsFor(currentUser, reportScope)).some(Boolean))
       && (tab !== 'substitution' || showSubstitution)
       && (tab !== 'unplaced' || showUnplaced),
-    [currentUser, reportScope, showSubstitution, showUnplaced],
+    [currentUser, reportScope, showSubstitution, showUnplaced, tabFeatureOn],
   );
 
   const canCreateTask = can(currentUser, PERMISSIONS.tasksCreate);
@@ -563,6 +577,7 @@ export default function App() {
   // Handle Logout
   const handleLogout = () => {
     logoutPB();
+    resetEdition();
     setCurrentUser(null);
     setIsAuthModalOpen(true);
     loadTasks(true);
@@ -571,6 +586,7 @@ export default function App() {
   // Handle successful login or signup
   const handleAuthSuccess = async () => {
     const user = await refreshCurrentUserPB() || getCurrentUser();
+    void loadEdition();
     setCurrentUser(user);
     if (user?.theme) {
       setAppColorTheme(user.theme);

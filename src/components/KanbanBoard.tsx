@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useMemo, useState } from 'react';
+import { useFeature, FEATURE } from '../services/editionApi';
 import { BarChart3, Kanban, LayoutList, Plus, SlidersHorizontal, ListFilter } from 'lucide-react';
 import { PageHeader, btnPrimary } from './layout/PageHeader';
 import { toPersianDigits } from '../utils/helpers';
@@ -75,6 +76,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   viewPanel,
   onCreateTask,
 }) => {
+  const bulkOn = useFeature(FEATURE.bulkActions) || useFeature(FEATURE.taskTemplates);
   const [showStats, setShowStats] = useState(readShowStats);
   const toggleStats = () => setShowStats((v) => { try { localStorage.setItem(STATS_KEY, v ? '0' : '1'); } catch { /* private mode */ } return !v; });
   const isList = view.groupBy === 'none';
@@ -120,7 +122,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
         )}
       >
         {/* Quick add and «from template» (Track 1) */}
-        <QuickAddBar currentUser={currentUser} />
+        {bulkOn && <QuickAddBar currentUser={currentUser} />}
       </PageHeader>
 
       {/* Toolbar: board / list, filters, grouping, statistics */}

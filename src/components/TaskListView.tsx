@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useFeature, FEATURE } from '../services/editionApi';
 import { Eye, Tag, FolderKanban, Repeat, AlertCircle } from 'lucide-react';
 import { Task, User, STATUSES, PRIORITIES } from '../types';
 import { formatToJalali, getTaskLastModifiedTime, isOverdue, toPersianDigits } from '../utils/helpers';
@@ -23,6 +24,7 @@ const PRIORITY_DOT: Record<string, string> = { high: 'bg-rose-500', medium: 'bg-
 
 /** «بدون گروه‌بندی»: every task as one numbered row, newest change first. A row opens the task. */
 export const TaskListView: React.FC<TaskListViewProps> = ({ tasks, showDetails, onViewDetails, currentUser }) => {
+  const bulkOn = useFeature(FEATURE.bulkActions);
   const rows = useMemo(
     () => [...tasks].sort((a, b) => getTaskLastModifiedTime(b) - getTaskLastModifiedTime(a)),
     [tasks],
@@ -57,7 +59,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({ tasks, showDetails, 
 
   return (
     <div className="space-y-2">
-    {selectable && selected.size > 0 && (
+    {selectable && selected.size > 0 && bulkOn && (
       <BulkActionBar selectedIds={[...selected]} onDone={() => setSelected(new Set())} onClear={() => setSelected(new Set())} />
     )}
     <div className="w-full overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">

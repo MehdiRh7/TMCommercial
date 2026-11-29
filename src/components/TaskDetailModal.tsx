@@ -1,4 +1,5 @@
 import { AttachmentAudio, AttachmentImg } from './AttachmentMedia';
+import { useFeature, FEATURE } from '../services/editionApi';
 import React, { useState, useEffect, useRef } from 'react';
 import { TaskTimePanel } from './work/TaskTimePanel';
 import { TaskFeatureActions } from './tasks/TaskFeatureActions';
@@ -100,6 +101,10 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
   onConvertToTask,
   refreshKey,
 }) => {
+  const reviewOn = useFeature(FEATURE.taskReview);
+  const workTypesOn = useFeature(FEATURE.workTypes);
+  const planningOn = useFeature(FEATURE.taskPlanning);
+  const timesheetsOn = useFeature(FEATURE.timesheets);
   if (!isOpen || !task) return null;
 
   const [commentsList, setCommentsList] = useState<TaskComment[]>(
@@ -715,7 +720,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           )}
 
           {/* Review through the approval chain (Workflow) */}
-          <TaskReviewBox task={task} canSubmit={can(currentUser, PERMISSIONS.tasksEdit) && (isOwnerOrTaskAdmin || (isAssignee && allowStatusUpdateForAssignee))} />
+          {reviewOn && <TaskReviewBox task={task} canSubmit={can(currentUser, PERMISSIONS.tasksEdit) && (isOwnerOrTaskAdmin || (isAssignee && allowStatusUpdateForAssignee))} />}
 
           {/* Track 1: hand-off, many subtasks, save as template, archive; work type and fields; what stands between the task and done */}
           <TaskFeatureActions
@@ -725,11 +730,11 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
             isResponsible={isAssignee}
             onArchived={onClose}
           />
-          <TaskExtrasPanel task={task} canEdit={canEditTask} />
-          <TaskPlanningPanel task={task} canEdit={canEditTask} />
+          {workTypesOn && <TaskExtrasPanel task={task} canEdit={canEditTask} />}
+          {planningOn && <TaskPlanningPanel task={task} canEdit={canEditTask} />}
 
           {/* Time on this task: estimate, logged time, timer (Track 2 owns TaskTimePanel; docs/UI-WORKSTREAMS.md) */}
-          <TaskTimePanel task={task} />
+          {timesheetsOn && <TaskTimePanel task={task} />}
 
           {/* Subtasks / Recurring Occurrences Section */}
           {task.projectSubTasks && task.projectSubTasks.length > 0 && (

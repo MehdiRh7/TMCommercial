@@ -1,4 +1,5 @@
 import { PageHeader } from './layout/PageHeader';
+import { useFeature, FEATURE } from '../services/editionApi';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { QuickMessageTaskButton } from './work/QuickMessageTaskButton';
 import {
@@ -78,6 +79,7 @@ export const TeamChatView: React.FC<TeamChatViewProps> = ({
   tasks = [],
   onViewTaskDetails,
 }) => {
+  const bulkOn = useFeature(FEATURE.bulkActions);
   const palette = COLOR_PALETTES[appColorPalette] || COLOR_PALETTES.indigo;
 
   // Team conversations belong to the work-team feature: without its permissions the user has
@@ -1026,7 +1028,7 @@ export const TeamChatView: React.FC<TeamChatViewProps> = ({
                                 </button>
                               )}
                               {/* One click, no form: the message becomes a task and stays its source (Track 2, CAT-133) */}
-                              {onConvertToTask && !isVoiceName(msg.attachmentName) && (
+                              {onConvertToTask && bulkOn && !isVoiceName(msg.attachmentName) && (
                                 <QuickMessageTaskButton
                                   messageId={msg.id}
                                   text={splitReply(msg.text).body}
