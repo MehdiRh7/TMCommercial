@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Archive, BarChart3, Calendar, CalendarDays, ClipboardCheck, CornerDownLeft, FileText, Inbox, Kanban, Keyboard, ListChecks, LockKeyhole,
-  MessageSquare, Plus, Search, Settings, Timer, User as UserIcon, Workflow, AlertCircle,
+  Archive, BarChart3, Calendar, CalendarDays, ClipboardCheck, CornerDownLeft, FileText, Kanban, Keyboard, ListChecks, LockKeyhole,
+  MessageSquare, Plus, Search, Settings, Users, User as UserIcon, Workflow, AlertCircle,
 } from 'lucide-react';
 import type { Task } from '../../types';
 import type { ActiveTab } from '../SandwichBar';
@@ -107,8 +107,7 @@ export const CommandPalette: React.FC<{
       ...page('notes', 'یادداشت شخصی', 'notes یادداشت', FileText),
       ...page('overdue', 'موعد گذشته', 'overdue دیرکرد تاخیر', AlertCircle),
       ...page('reports', 'گزارشات', 'reports گزارش', BarChart3),
-      ...page('requests', 'درخواست‌ها', 'requests درخواست intake', Inbox),
-      ...page('timesheets', 'ساعت کار', 'timesheet زمان ساعت تایمر', Timer),
+      ...page('timesheets', 'بار کاری', 'workload بار کاری ظرفیت ساعت کار زمان', Users),
       ...page('approvals', 'کارتابل تأیید', 'approvals تایید بازبینی کارتابل', ClipboardCheck),
       ...page('archive', 'بایگانی', 'archive بایگانی', Archive),
       ...page('substitution', 'کارتابل جانشینی', 'substitution جانشین', UserIcon),
@@ -171,7 +170,7 @@ export const CommandPalette: React.FC<{
             aria-controls="command-palette-list"
             aria-activedescendant={results[active] ? `cmd-${results[active].id}` : undefined}
             className="flex-1 py-4 bg-transparent text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-hidden"
-            placeholder="کجا بروید یا چه کنید؟ مثلاً «ساعت کار»، «فعالیت جدید» یا عنوان یک فعالیت"
+            placeholder="کجا بروید یا چه کنید؟ مثلاً «بار کاری»، «فعالیت جدید» یا عنوان یک فعالیت"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

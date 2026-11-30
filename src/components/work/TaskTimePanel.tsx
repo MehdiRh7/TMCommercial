@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Clock3, Pencil, Play, Plus, Square } from 'lucide-react';
+import { Clock3, Pencil, Plus } from 'lucide-react';
 import type { Task } from '../../types';
 import { inputClass, toLatinDigits } from '../admin/AdminUi';
 import { showToast } from '../../utils/toast';
@@ -7,13 +7,13 @@ import { userErrorMessage } from '../../utils/errorMessages';
 import { toPersianDigits } from '../../utils/helpers';
 import { can } from '../../utils/permissions';
 import { getSessionUser } from '../../services/nexusApi';
-import { getTaskTime, logTime, setTaskEstimate, startTimer, stopTimer, todayIso, WORK_PERMISSIONS } from '../../services/workApi';
-import { formatMinutes, parseDuration, useRunningTimer } from './workShared';
+import { getTaskTime, logTime, setTaskEstimate, todayIso, WORK_PERMISSIONS } from '../../services/workApi';
+import { formatMinutes, parseDuration } from './workShared';
 import type { TaskTime } from './types';
 
 /**
- * The task detail's time block (CAT-77, CAT-159): estimate against the time logged, a timer for this
- * task and a quick «ثبت زمان» for today. Track 2 owns this file; TaskDetailModal (Track 1) only renders it.
+ * The task detail's time block (CAT-77, CAT-159): estimate against the time logged and a quick
+ * «ثبت زمان» for today. This is the only place time is logged; there is no timer. Track 2 owns this file; TaskDetailModal (Track 1) only renders it.
  */
 export const TaskTimePanel: React.FC<{ task: Task }> = ({ task }) => {
   const me = getSessionUser();
@@ -25,7 +25,6 @@ export const TaskTimePanel: React.FC<{ task: Task }> = ({ task }) => {
   const [logging, setLogging] = useState(false);
   const [duration, setDuration] = useState('');
   const [busy, setBusy] = useState(false);
-  const { timer, elapsed, reload: reloadTimer } = useRunningTimer(canLog);
 
   const load = useCallback(() => {
     getTaskTime(task.id).then(setTime).catch(() => setTime(null));
@@ -35,7 +34,6 @@ export const TaskTimePanel: React.FC<{ task: Task }> = ({ task }) => {
   if (!time || task.isRecurring) return null;
   if (!canLog && time.estimatedMinutes === null && time.actualMinutes === 0) return null;
 
-  const timerHere = timer?.taskId === task.id;
   const pct = time.estimatedMinutes ? Math.round((time.actualMinutes / time.estimatedMinutes) * 100) : null;
 
   const run = async (action: () => Promise<unknown>, ok: string, fallback: string) => {
@@ -44,11 +42,9 @@ export const TaskTimePanel: React.FC<{ task: Task }> = ({ task }) => {
       await action();
       showToast(ok, 'ok');
       load();
-      reloadTimer();
       return true;
     } catch (err) {
       showToast(userErrorMessage(err, fallback), 'error');
-      reloadTimer();
       return false;
     } finally {
       setBusy(false);
@@ -80,21 +76,6 @@ export const TaskTimePanel: React.FC<{ task: Task }> = ({ task }) => {
         </h4>
         {canLog && task.status !== 'completed' && (
           <div className="flex gap-2">
-            {timerHere ? (
-              <button type="button" disabled={busy} onClick={() => run(stopTimer, 'زمان‌سنج متوقف و زمان ثبت شد.', 'زمان‌سنج متوقف نشد.')} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer disabled:opacity-50">
-                <Square className="w-3.5 h-3.5" /> توقف ({formatMinutes(elapsed)})
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={busy || !!timer}
-                title={timer ? `زمان‌سنج روی «${timer.taskTitle || 'فعالیت دیگر'}» روشن است` : undefined}
-                onClick={() => run(() => startTimer(task.id), 'زمان‌سنج شروع شد.', 'زمان‌سنج شروع نشد.')}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-emerald-300 text-emerald-700 dark:border-emerald-800 dark:text-emerald-300 text-xs font-bold cursor-pointer disabled:opacity-50"
-              >
-                <Play className="w-3.5 h-3.5" /> شروع زمان‌سنج
-              </button>
-            )}
             <button type="button" onClick={() => setLogging((v) => !v)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
               <Plus className="w-3.5 h-3.5" /> ثبت زمان
             </button>

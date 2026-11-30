@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, ClipboardCheck, FolderInput, History, Pencil, Plus, Trash2, Webhook as WebhookIcon, Workflow, X } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, History, Pencil, Plus, Trash2, Webhook as WebhookIcon, Workflow, X } from 'lucide-react';
 import { ApprovalChainsSection } from '../approvals/ApprovalChainsSection';
 import { WebhooksSection } from './WebhooksSection';
 import { WEBHOOK_PERMISSION } from '../../services/webhooksApi';
@@ -31,14 +31,11 @@ import { getSessionUser } from '../../services/nexusApi';
 import { fetchAllUsersPB, fetchUserTeamsAsyncPB } from '../../services/dataService';
 import {
   createAutomationRule,
-  createRequestCategory,
   deleteAutomationRule,
   listAutomationLog,
   listAutomationRules,
-  listRequestCategories,
   listWorkTypes,
   updateAutomationRule,
-  updateRequestCategory,
   WORK_PERMISSIONS,
 } from '../../services/workApi';
 import type {
@@ -48,35 +45,32 @@ import type {
   AutomationLogEntry,
   AutomationRule,
   AutomationTrigger,
-  RequestCategory,
   ServerPriority,
   ServerTaskStatus,
 } from './types';
 
 /**
- * Settings tab «اتوماسیون و گزارش» (automation rules and their log, request categories). Track 2 owns this
+ * Settings tab «اتوماسیون و گزارش» (automation rules and their log). Track 2 owns this
  * file: who sees the tab (canSeeAutomationSettings) and what is in it. SystemAdministration only asks these
  * two exports (docs/UI-WORKSTREAMS.md). Each user's own report digests are on the reports page.
  */
 export function canSeeAutomationSettings(can: (permission: string) => boolean): boolean {
-  return can(WORK_PERMISSIONS.manageAutomation) || can(WORK_PERMISSIONS.manageRequests) || can(APPROVAL_PERMISSIONS.configure) || can(WORK_CALENDAR_PERMISSIONS.view) || can(WEBHOOK_PERMISSION);
+  return can(WORK_PERMISSIONS.manageAutomation) || can(APPROVAL_PERMISSIONS.configure) || can(WORK_CALENDAR_PERMISSIONS.view) || can(WEBHOOK_PERMISSION);
 }
 
-type Section = 'rules' | 'log' | 'categories' | 'approvals' | 'work-calendar' | 'webhooks';
+type Section = 'rules' | 'log' | 'approvals' | 'work-calendar' | 'webhooks';
 
 export const AutomationSettingsTab: React.FC<{ can: (permission: string) => boolean }> = ({ can }) => {
   const automation = can(WORK_PERMISSIONS.manageAutomation);
-  const requests = can(WORK_PERMISSIONS.manageRequests);
   const tabs: TabItem<Section>[] = [
     ...(automation ? ([{ id: 'rules', label: 'قواعد خودکار', icon: Workflow }, { id: 'log', label: 'گزارش اجرا', icon: History }] as TabItem<Section>[]) : []),
-    ...(requests ? ([{ id: 'categories', label: 'دسته‌های درخواست', icon: FolderInput }] as TabItem<Section>[]) : []),
     ...(can(APPROVAL_PERMISSIONS.configure) ? ([{ id: 'approvals', label: 'مسیرهای تأیید', icon: ClipboardCheck }] as TabItem<Section>[]) : []),
     ...(can(WORK_CALENDAR_PERMISSIONS.view) ? ([{ id: 'work-calendar', label: 'تقویم کاری', icon: CalendarDays }] as TabItem<Section>[]) : []),
     ...(can(WEBHOOK_PERMISSION) ? ([{ id: 'webhooks', label: 'وب‌هوک‌ها', icon: WebhookIcon }] as TabItem<Section>[]) : []),
   ];
   const [active, setActive] = useState<Section>(() => {
     const asked = takePendingSettingsSection();
-    return (tabs.find((t) => t.id === asked)?.id) ?? tabs[0]?.id ?? 'categories';
+    return (tabs.find((t) => t.id === asked)?.id) ?? tabs[0]?.id ?? 'rules';
   });
   // Already open when the palette asks for a section (Ctrl+K → «تقویم کاری»).
   useEffect(() => {
@@ -93,7 +87,6 @@ export const AutomationSettingsTab: React.FC<{ can: (permission: string) => bool
       {tabs.length > 1 && <PillTabs tabs={tabs} active={current ?? 'rules'} onChange={setActive} />}
       {current === 'rules' && <RulesSection />}
       {current === 'log' && <LogSection />}
-      {current === 'categories' && <CategoriesSection />}
       {current === 'approvals' && <ApprovalChainsSection />}
       {current === 'work-calendar' && <WorkCalendarSection can={can} />}
       {current === 'webhooks' && <WebhooksSection />}
@@ -404,86 +397,5 @@ const LogSection: React.FC = () => {
         </div>
       )}
     </SectionCard>
-  );
-};
-
-// ------------------------------------------------------------------ request categories (CAT-16)
-
-const CategoriesSection: React.FC = () => {
-  const [items, setItems] = useState<RequestCategory[] | null>(null);
-  const [error, setError] = useState('');
-  const [editing, setEditing] = useState<RequestCategory | 'new' | null>(null);
-  const { people } = usePeopleAndTeams();
-  const load = useCallback(() => {
-    listRequestCategories().then((c) => { setItems(c); setError(''); }).catch((err) => setError(userErrorMessage(err, 'دسته‌ها خوانده نشد.')));
-  }, []);
-  useEffect(load, [load]);
-  const nameOf = (id: string | null) => (id ? people.find((p) => p.id === id)?.name || '—' : '—');
-  return (
-    <SectionCard
-      title="دسته‌های درخواست"
-      description="هر دسته می‌گوید درخواست به چه کسی برسد؛ برای درخواست‌های فوری می‌توان شخص دیگری تعیین کرد. دسته غیرفعال در فرم درخواست دیده نمی‌شود."
-      onAdd={() => setEditing('new')}
-      addLabel="دستهٔ جدید"
-    >
-      {error && <Notice type="error">{error}</Notice>}
-      {items && items.length === 0 && <p className="p-6 text-center text-sm text-slate-400 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl">هنوز دسته‌ای تعریف نشده است.</p>}
-      <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-        {(items || []).map((c) => (
-          <li key={c.id} className="flex flex-wrap items-center gap-3 py-2.5">
-            <span className="font-bold text-sm text-slate-800 dark:text-slate-100 flex-1 min-w-0">{c.name}</span>
-            <span className="text-xs text-slate-500">ارجاع به: {nameOf(c.routeToUserId)}</span>
-            {c.urgentRouteToUserId && <span className="text-xs text-slate-500">فوری: {nameOf(c.urgentRouteToUserId)}</span>}
-            {!c.isActive && <StatusBadge tone="amber">غیرفعال</StatusBadge>}
-            <IconAction icon={Pencil} label="ویرایش" onClick={() => setEditing(c)} />
-          </li>
-        ))}
-      </ul>
-      {editing && <CategoryDialog category={editing === 'new' ? null : editing} people={people} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />}
-    </SectionCard>
-  );
-};
-
-const CategoryDialog: React.FC<{ category: RequestCategory | null; people: User[]; onClose: () => void; onSaved: () => void }> = ({ category, people, onClose, onSaved }) => {
-  const [name, setName] = useState(category?.name || '');
-  const [routeTo, setRouteTo] = useState(category?.routeToUserId || '');
-  const [urgentRouteTo, setUrgentRouteTo] = useState(category?.urgentRouteToUserId || '');
-  const [priority, setPriority] = useState<ServerPriority>(category?.defaultPriority || 'Medium');
-  const [isActive, setIsActive] = useState(category?.isActive ?? true);
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
-  const save = async () => {
-    if (!name.trim()) { setError('نام دسته را بنویسید.'); return; }
-    setSaving(true);
-    try {
-      const input = { name: name.trim(), routeToUserId: routeTo || null, urgentRouteToUserId: urgentRouteTo || null, defaultPriority: priority, isActive };
-      if (category) await updateRequestCategory(category.id, input); else await createRequestCategory(input);
-      showToast('دسته ذخیره شد.', 'ok');
-      onSaved();
-    } catch (err) {
-      setError(userErrorMessage(err, 'دسته ذخیره نشد.'));
-    } finally {
-      setSaving(false);
-    }
-  };
-  const select = (id: string, value: string, onChange: (v: string) => void, empty: string) => (
-    <select id={id} className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">{empty}</option>
-      {people.map((p) => <option key={p.id} value={p.id}>{p.name || p.username}</option>)}
-    </select>
-  );
-  return (
-    <AdminDialog title={category ? 'ویرایش دسته' : 'دستهٔ جدید'} onClose={onClose} footer={<><SecondaryButton type="button" onClick={onClose}>انصراف</SecondaryButton><PrimaryButton type="button" disabled={saving} onClick={save}>ذخیره</PrimaryButton></>}>
-      {error && <Notice type="error">{error}</Notice>}
-      <Field label="نام" required><input id="category-name" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={100} placeholder="مثلاً «پشتیبانی فنی»" /></Field>
-      <Field label="ارجاع به" hint="خالی: در صف همهٔ رسیدگی‌کنندگان می‌ماند.">{select('category-route', routeTo, setRouteTo, 'بدون ارجاع')}</Field>
-      <Field label="ارجاع درخواست‌های فوری به" hint="خالی: همان شخص بالا.">{select('category-urgent', urgentRouteTo, setUrgentRouteTo, 'همان شخص')}</Field>
-      <Field label="اولویت پیش‌فرض">
-        <select id="category-priority" className={inputClass} value={priority} onChange={(e) => setPriority(e.target.value as ServerPriority)}>
-          {(Object.keys(PRIORITY) as ServerPriority[]).map((p) => <option key={p} value={p}>{PRIORITY[p]}</option>)}
-        </select>
-      </Field>
-      {category && <Toggle checked={isActive} onChange={setIsActive} label="فعال" />}
-    </AdminDialog>
   );
 };

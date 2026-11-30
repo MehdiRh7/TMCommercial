@@ -34,8 +34,7 @@ const PersonalNotesView = lazy(() => import('./components/PersonalNotesView').th
 const SettingsView = lazy(() => import('./components/SettingsView').then(m => ({ default: m.SettingsView })));
 // New pages (docs/UI-WORKSTREAMS.md): each track owns its page file, not these lines.
 const ArchivedTasksView = lazy(() => import('./components/tasks/ArchivedTasksView').then(m => ({ default: m.ArchivedTasksView })));
-const RequestsView = lazy(() => import('./components/work/RequestsView').then(m => ({ default: m.RequestsView })));
-const TimesheetsView = lazy(() => import('./components/work/TimesheetsView').then(m => ({ default: m.TimesheetsView })));
+const WorkloadView = lazy(() => import('./components/work/WorkloadView').then(m => ({ default: m.WorkloadView })));
 const ApprovalsView = lazy(() => import('./components/approvals/ApprovalsView').then(m => ({ default: m.ApprovalsView })));
 
 const TaskFormModal = lazy(() => import('./components/TaskFormModal').then(m => ({ default: m.TaskFormModal })));
@@ -556,7 +555,6 @@ export default function App() {
   // Commercial sections exist only on a server that runs the feature (otherwise its routes answer 404).
   const tabFeatureOn = useCallback((tab: ActiveTab) => {
     switch (tab) {
-      case 'requests': return featureOn(FEATURE.taskRequests);
       case 'timesheets': return featureOn(FEATURE.timesheets);
       case 'approvals': return anyFeatureOn(FEATURE.taskReview, FEATURE.timesheets);
       case 'archive': return featureOn(FEATURE.archive);
@@ -1744,7 +1742,7 @@ export default function App() {
               </Suspense>
             )}
 
-            {/* New pages (docs/UI-WORKSTREAMS.md): archive - Track 1; requests, timesheets - Track 2 */}
+            {/* New pages (docs/UI-WORKSTREAMS.md): archive - Track 1; workload - Track 2 */}
             {activeTab === 'archive' && canOpenSection('archive') && (
               <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
                 <ErrorBoundary title="خطا در نمایش بایگانی">
@@ -1752,17 +1750,10 @@ export default function App() {
                 </ErrorBoundary>
               </Suspense>
             )}
-            {activeTab === 'requests' && canOpenSection('requests') && (
-              <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
-                <ErrorBoundary title="خطا در نمایش درخواست‌ها">
-                  <RequestsView />
-                </ErrorBoundary>
-              </Suspense>
-            )}
             {activeTab === 'timesheets' && canOpenSection('timesheets') && (
               <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
-                <ErrorBoundary title="خطا در نمایش ساعت کار">
-                  <TimesheetsView />
+                <ErrorBoundary title="خطا در نمایش بار کاری">
+                  <WorkloadView />
                 </ErrorBoundary>
               </Suspense>
             )}

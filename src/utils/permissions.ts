@@ -33,9 +33,6 @@ export const PERMISSIONS = {
   // The new pages (docs/UI-WORKSTREAMS.md).
   timesheetsLog: 'Timesheets.Log',
   timesheetsViewAll: 'Timesheets.ViewAll',
-  requestsSubmit: 'Requests.Submit',
-  requestsHandle: 'Requests.Handle',
-  requestsManage: 'Requests.Manage',
   workflowView: 'Workflow.View',
 } as const;
 
@@ -102,14 +99,9 @@ export function canOpenTab(
     return can(user, PERMISSIONS.tasksView) || can(user, PERMISSIONS.meetingsView) || !!user?.permissions?.includes(PERMISSIONS.usersView);
   }
 
-  // «درخواست‌ها»: whoever may send a request, handle them or set up their categories.
-  if (tab === 'requests') {
-    return can(user, PERMISSIONS.requestsSubmit) || can(user, PERMISSIONS.requestsHandle) || can(user, PERMISSIONS.requestsManage);
-  }
-
-  // «ساعت کار»: whoever logs their own time or sees everyone's.
+  // «بار کاری»: time managers (time itself is logged from a task's detail panel).
   if (tab === 'timesheets') {
-    return can(user, PERMISSIONS.timesheetsLog) || can(user, PERMISSIONS.timesheetsViewAll);
+    return can(user, PERMISSIONS.timesheetsViewAll);
   }
 
   const permission = TAB_PERMISSION[tab];

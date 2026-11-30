@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Kanban, Calendar, AlertCircle, Settings, LogOut, MessageSquare, FileText, PanelRightClose, Plus, BarChart3, UserCog,
-  UserX, Archive, Inbox, Timer, ClipboardCheck,
+  UserX, Archive, ClipboardCheck, Users,
 } from 'lucide-react';
 import { toPersianDigits } from '../utils/helpers';
 import { AppColorPalette, User as UserType } from '../types';
@@ -69,8 +69,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     { tab: 'notes', label: 'یادداشت شخصی', icon: FileText },
     { tab: 'overdue', label: 'موعد گذشته', icon: AlertCircle, badge: overdueCount, alert: true },
     { tab: 'reports', label: 'گزارشات', icon: BarChart3 },
-    { tab: 'requests', label: 'درخواست‌ها', icon: Inbox },
-    { tab: 'timesheets', label: 'ساعت کار', icon: Timer },
+    { tab: 'timesheets', label: 'بار کاری', icon: Users },
     { tab: 'approvals', label: 'کارتابل تأیید', icon: ClipboardCheck },
     { tab: 'archive', label: 'بایگانی', icon: Archive },
     { tab: 'substitution', label: 'کارتابل جانشینی', icon: UserCog },

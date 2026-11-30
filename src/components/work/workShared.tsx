@@ -3,8 +3,7 @@ import { Loader2, Search } from 'lucide-react';
 import { inputClass } from '../admin/AdminUi';
 import { formatToJalali, toPersianDigits } from '../../utils/helpers';
 import { gregorianToJalali, isoToIranDateTimeParts } from '../../utils/jalali';
-import { getRunningTimer, searchTasks } from '../../services/workApi';
-import type { RunningTimer } from './types';
+import { searchTasks } from '../../services/workApi';
 
 /** 95 → «۱ ساعت و ۳۵ دقیقه»; 0 → «۰». */
 export function formatMinutes(minutes: number | null | undefined): string {
@@ -42,21 +41,6 @@ export function formatJalaliDay(value: string | null | undefined): string {
 }
 
 export const DAY_NAMES = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
-
-/** The caller's running timer, read once and then ticking locally every 30 seconds. */
-export function useRunningTimer(enabled: boolean): { timer: RunningTimer | null; elapsed: number; reload: () => void } {
-  const [timer, setTimer] = useState<RunningTimer | null>(null);
-  const [now, setNow] = useState(Date.now());
-  const reload = () => { if (enabled) getRunningTimer().then(setTimer); };
-  useEffect(reload, [enabled]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!timer) return undefined;
-    const id = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, [timer]);
-  const elapsed = timer ? Math.max(0, Math.floor((now - new Date(timer.startedAtUtc).getTime()) / 60_000)) : 0;
-  return { timer, elapsed, reload };
-}
 
 /** Search the caller's tasks by title and pick one. */
 export const TaskSearchPicker: React.FC<{ id: string; value: { id: string; title: string } | null; onChange: (task: { id: string; title: string } | null) => void }> = ({ id, value, onChange }) => {
