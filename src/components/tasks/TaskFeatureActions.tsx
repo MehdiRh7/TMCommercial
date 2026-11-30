@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Archive, BookmarkPlus, ListPlus, Send, Split } from 'lucide-react';
+import { Archive, BookmarkPlus, Info, ListPlus, Send, Split } from 'lucide-react';
 import type { Task, User } from '../../types';
 import { AdminDialog, Field, inputClass, Notice, PrimaryButton, SecondaryButton } from '../admin/AdminUi';
 import { appConfirm } from '../../utils/appDialog';
@@ -38,7 +38,8 @@ export const TaskFeatureActions: React.FC<{
   const archiveOn = useFeature(FEATURE.archive);
   const canEdit = can(currentUser, TASK_FEATURE_PERMISSIONS.edit);
   const canTemplate = can(currentUser, TASK_FEATURE_PERMISSIONS.manageTemplates);
-  const finished = task.status === 'completed';
+  // Referring and splitting are for a task that is not started or is under way - not a paused or a finished one.
+  const finished = task.status !== 'todo' && task.status !== 'in_progress';
 
   const archive = async () => {
     const ok = await appConfirm(`«${task.title}» به بایگانی برود؟ از بورد و گزارش‌ها پنهان می‌شود ولی چیزی حذف نمی‌شود و از صفحهٔ «بایگانی» قابل بازگرداندن است.`, { confirmLabel: 'بایگانی' });
@@ -79,10 +80,10 @@ export const TaskFeatureActions: React.FC<{
   }
   const btn = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer';
   if (handoffOn && canEdit && (isManager || isResponsible) && !finished) {
-    buttons.push(<button key="handoff" type="button" className={btn} onClick={() => setDialog('handoff')}><Send className="w-3.5 h-3.5" />تحویل به دیگری</button>);
+    buttons.push(<button key="handoff" type="button" className={btn} onClick={() => setDialog('handoff')}><Send className="w-3.5 h-3.5" />ارجاع به دیگری</button>);
   }
   if (handoffOn && (isOwner || (can(currentUser, TASK_FEATURE_PERMISSIONS.split) && (isManager || isResponsible))) && !finished
-      && task.status !== 'paused' && !task.isProject && !task.isRecurring && !task.split?.splitAtUtc) {
+      && !task.isProject && !task.isRecurring && !task.split?.splitAtUtc) {
     buttons.push(<button key="split" type="button" className={btn} onClick={() => setDialog('split')}><Split className="w-3.5 h-3.5" />تقسیم به چند فعالیت</button>);
   }
   if (subtasksOn && canEdit && isManager && task.isProject) {
@@ -150,15 +151,15 @@ const HandoffDialog: React.FC<{ task: Task; currentUser: User; onClose: () => vo
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
-    if (!toUserId && !toGroupId) { setError('گیرندهٔ تحویل (فرد یا تیم) را مشخص کنید.'); return; }
-    if (!note.trim()) { setError('توضیح تحویل را بنویسید.'); return; }
+    if (!toUserId && !toGroupId) { setError('گیرندهٔ ارجاع (فرد یا تیم) را مشخص کنید.'); return; }
+    if (!note.trim()) { setError('توضیح ارجاع را بنویسید.'); return; }
     setSaving(true);
     try {
       await handOffTask(task.id, { toUserId, toGroupId, note });
-      showToast('فعالیت تحویل داده شد.', 'ok');
+      showToast('فعالیت ارجاع داده شد.', 'ok');
       onClose();
     } catch (err) {
-      setError(userErrorMessage(err, 'فعالیت تحویل داده نشد.'));
+      setError(userErrorMessage(err, 'فعالیت ارجاع داده نشد.'));
     } finally {
       setSaving(false);
     }
@@ -166,12 +167,12 @@ const HandoffDialog: React.FC<{ task: Task; currentUser: User; onClose: () => vo
 
   return (
     <AdminDialog
-      title={`تحویل «${task.title}»`}
+      title={`ارجاع «${task.title}»`}
       onClose={onClose}
-      footer={<><SecondaryButton type="button" onClick={onClose}>انصراف</SecondaryButton><PrimaryButton type="button" disabled={saving} onClick={save}>تحویل</PrimaryButton></>}
+      footer={<><SecondaryButton type="button" onClick={onClose}>انصراف</SecondaryButton><PrimaryButton type="button" disabled={saving} onClick={save}>ارجاع</PrimaryButton></>}
     >
       {error && <Notice type="error">{error}</Notice>}
-      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">فعالیت به فرد یا تیم دیگری سپرده می‌شود و توضیح شما در تاریخچهٔ فعالیت می‌ماند.</p>
+      <div className="flex items-start gap-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/30 px-3 py-2 text-xs leading-6 text-indigo-900 dark:text-indigo-200"><Info className="w-4 h-4 mt-1 shrink-0" /><span>کل فعالیت به فرد یا تیم دیگری ارجاع می‌شود و توضیح شما در تاریخچه و گفتگوی فعالیت می‌ماند. برای سپردن بخشی از کار، «تقسیم به چند فعالیت» را بزنید.</span></div>
       <Field label="فرد گیرنده">
         <select id="handoff-user" className={inputClass} value={toUserId} onChange={(e) => setToUserId(e.target.value)}>
           <option value="">بدون تغییر مسئول</option>
@@ -186,7 +187,7 @@ const HandoffDialog: React.FC<{ task: Task; currentUser: User; onClose: () => vo
           </select>
         </Field>
       )}
-      <Field label="توضیح تحویل" required hint="مثلاً چه کاری انجام شده و چه چیزی مانده است.">
+      <Field label="توضیح ارجاع" required hint="مثلاً چه کاری انجام شده و چه چیزی مانده است.">
         <textarea id="handoff-note" className={`${inputClass} min-h-24`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
       </Field>
     </AdminDialog>

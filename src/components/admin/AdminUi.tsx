@@ -278,7 +278,7 @@ export const Notice: React.FC<{ type: 'success' | 'error' | 'info'; children: Re
 };
 
 /** A modal dialog for the administration forms. */
-export const AdminDialog: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; footer: React.ReactNode; wide?: boolean; compact?: boolean }> = ({ title, onClose, children, footer, wide, compact = false }) => {
+export const AdminDialog: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; footer: React.ReactNode; wide?: boolean; xwide?: boolean; compact?: boolean }> = ({ title, onClose, children, footer, wide, xwide, compact = false }) => {
   const box = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
     // Focus lands in the dialog (its first field, else the dialog itself) so the keyboard — Esc included — works at once.
@@ -289,7 +289,7 @@ export const AdminDialog: React.FC<{ title: string; onClose: () => void; childre
   // A click outside the dialog does not close it - nor does a press that starts in a field and is released outside
   // (selecting text, dragging): what was typed stays. It closes with ×, «انصراف» or Esc.
   <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
-    <div ref={box} tabIndex={-1} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }} role="dialog" aria-modal="true" aria-label={title} className={`w-full ${compact ? 'max-w-2xl' : wide ? 'max-w-3xl' : 'max-w-xl'} max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 focus:outline-hidden`}>
+    <div ref={box} tabIndex={-1} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }} role="dialog" aria-modal="true" aria-label={title} className={`w-full ${compact ? 'max-w-2xl' : xwide ? 'max-w-5xl' : wide ? 'max-w-3xl' : 'max-w-xl'} max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 focus:outline-hidden`}>
       <div className={`flex items-center justify-between border-b border-slate-100 dark:border-slate-800 ${compact ? 'px-4 py-3' : 'px-5 py-4'}`}>
         <h3 className="text-base font-extrabold text-slate-900 dark:text-white">{title}</h3>
         <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="بستن">

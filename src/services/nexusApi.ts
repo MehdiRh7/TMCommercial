@@ -1084,7 +1084,7 @@ export const ACTIVITY_ACTION_TITLES: Record<string, string> = {
   'Subtask deleted': 'حذف زیرفعالیت',
   'Subtask completed': 'انجام زیرفعالیت',
   'Subtask reopened': 'بازگشایی زیرفعالیت',
-  'Task handed off': 'تحویل کار به فرد یا تیم دیگر',
+  'Task handed off': 'ارجاع کار به فرد یا تیم دیگر',
   'Task split': 'تقسیم به چند فعالیت',
   'Created from split': 'ایجاد از تقسیم یک فعالیت',
   'Split completed': 'خاتمه‌ی همه‌ی بخش‌ها؛ منتظر تأیید پایان',
