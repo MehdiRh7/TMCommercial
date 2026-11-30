@@ -1090,6 +1090,8 @@ export default function App() {
   const taskTitleById = useMemo(() => new Map(visibleTasks.map((t) => [t.id, t.title])), [visibleTasks]);
 
   // Current User Team Members for Assignee Filter
+  // Whom «مسئول اجرا» offers: the person, their team members, and everyone who is responsible for a task they can see
+  // (so an administrator, who sees every task but belongs to no team, still gets the people to filter by).
   const currentUserTeamMembers = useMemo(() => {
     if (!currentUser) return [];
     const teams = fetchUserTeamsPB(currentUser.id);
@@ -1106,8 +1108,21 @@ export default function App() {
         }
       });
     });
-    return Array.from(memberMap.values());
-  }, [currentUser]);
+    const fromTasks = new Map<string, string>();
+    for (const task of tasks) {
+      const ids = responsibleIdsOf(task);
+      const names = task.responsibleUserNames && task.responsibleUserNames.length === ids.length ? task.responsibleUserNames : null;
+      ids.forEach((id, i) => {
+        if (memberMap.has(id) || fromTasks.has(id)) return;
+        const name = names?.[i] || (id === task.assignedUserId ? task.assignedUserName : '') || '';
+        if (name.trim()) fromTasks.set(id, name.trim());
+      });
+    }
+    const others = [...fromTasks.entries()]
+      .map(([id, name]) => ({ id, name }))
+      .sort((x, y) => x.name.localeCompare(y.name, 'fa'));
+    return [...Array.from(memberMap.values()), ...others];
+  }, [currentUser, tasks]);
 
   // Registered Tags of Current User Tasks for Tag Filter
   const currentUserTags = useMemo(() => {

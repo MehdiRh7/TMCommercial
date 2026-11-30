@@ -395,7 +395,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             {activeDropdown === 'assignee' && (
               <>
                 <div className="fixed inset-0 z-20" onClick={closeDropdowns} />
-                <div className="absolute right-0 top-full mt-1.5 z-30 w-52 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 text-xs overflow-hidden animate-in fade-in zoom-in-95 max-h-60 overflow-y-auto">
+                <div className="absolute right-0 top-full mt-1.5 z-30 w-52 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 text-xs animate-in fade-in zoom-in-95 max-h-60 overflow-y-auto">
                   <button
                     type="button"
                     onClick={() => {
