@@ -577,7 +577,6 @@ export const JalaliCalendarView: React.FC<JalaliCalendarViewProps> = ({
                 ...dayMeets.map((m) => ({ key: 'm' + m.id, label: m.details.title, meeting: true as const, dot: '' })),
                 ...dayTasks.map((t, n) => ({ key: 't' + t.id + n, label: t.title, meeting: false as const, dot: PRIORITY_DOT[t.priority || 'medium'] })),
               ];
-              const shownChips = chips.slice(0, 2);
               return (
                 <div
                   key={`day-${dayNum}`}
@@ -614,26 +613,22 @@ export const JalaliCalendarView: React.FC<JalaliCalendarViewProps> = ({
                       </button>
                     )}
                   </div>
-                  {/* Up to two items, then a count */}
-                  <div className="hidden sm:flex flex-col gap-0.5 min-w-0">
-                    {shownChips.map((c) => (
-                      <span key={c.key} className={`flex items-center gap-1 px-1.5 h-5 rounded-md text-[11px] font-semibold truncate ${c.meeting ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
-                        {!c.meeting && <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${c.dot}`} />}
-                        <span className="truncate">{c.label}</span>
-                      </span>
-                    ))}
-                    {chips.length > 2 && <span className="text-[11px] font-semibold text-slate-400 px-1">{toPersianDigits(chips.length - 2)}+ مورد دیگر</span>}
-                  </div>
+                  {/* Only how many: the day's tasks and meetings are listed in the panel beside the month when the day is picked */}
                   {chips.length > 0 && (
-                    <span className="sm:hidden mt-auto mx-auto w-1.5 h-1.5 rounded-full bg-indigo-500" aria-hidden="true" />
+                    <span
+                      className="mt-auto self-start inline-flex items-center gap-1 h-6 px-2 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 text-xs font-bold tabular-nums"
+                      title={`${toPersianDigits(chips.length)} مورد`}
+                    >
+                      {toPersianDigits(chips.length)}
+                      <span className="hidden sm:inline text-[11px] font-semibold">مورد</span>
+                    </span>
                   )}
                 </div>
               );
             })}
           </div>
           <div className="flex flex-wrap items-center gap-4 mt-3 text-[11px] text-slate-500 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-sky-100 dark:bg-sky-950" /> جلسه</span>
-            <span className="inline-flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-rose-500" /> اولویت زیاد</span>
+            <span className="inline-flex items-center gap-1.5"><span className="inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 text-[10px] font-bold">۳</span> تعداد فعالیت‌ها و جلسه‌های آن روز؛ روز را انتخاب کنید تا فهرستش را ببینید</span>
             <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-rose-50 border border-rose-100 dark:bg-rose-950/30 dark:border-rose-900" /> تعطیل در تقویم کاری</span>
           </div>
         </section>
