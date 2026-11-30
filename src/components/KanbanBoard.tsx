@@ -8,6 +8,7 @@ import { Task, TaskStatus, Attachment, User } from '../types';
 import { KanbanColumn } from './KanbanColumn';
 import { TaskGroupColumn } from './TaskGroupColumn';
 import { TaskListView } from './TaskListView';
+import { ColumnSlider } from './ColumnSlider';
 import { TaskMatrixBoard } from './TaskMatrixBoard';
 import { getTaskLastModifiedTime } from '../utils/helpers';
 import { BoardViewSettings, DEFAULT_BOARD_VIEW, buildTaskGroups, isCurrentTask } from '../utils/boardView';
@@ -219,7 +220,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
             <p className="text-sm text-slate-400 dark:text-slate-500 font-medium">هیچ فعالیتی برای نمایش وجود ندارد</p>
           </div>
         ) : (
-          <div className="grid gap-4 sm:gap-4.5 items-start grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+          <ColumnSlider label="گروه‌ها">
             {groups.map((group) => (
               <TaskGroupColumn
                 key={`${view.groupBy}:${group.key}`}
@@ -235,7 +236,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                 onToggleSubTask={onToggleSubTask}
               />
             ))}
-          </div>
+          </ColumnSlider>
         )
       )}
 
