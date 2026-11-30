@@ -79,7 +79,7 @@ export const TaskFeatureActions: React.FC<{
   if (handoffOn && canEdit && (isManager || isResponsible) && !finished) {
     buttons.push(<button key="handoff" type="button" className={btn} onClick={() => setDialog('handoff')}><Send className="w-3.5 h-3.5" />تحویل به دیگری</button>);
   }
-  if (handoffOn && can(currentUser, TASK_FEATURE_PERMISSIONS.create) && (isManager || isResponsible) && !finished
+  if (handoffOn && can(currentUser, TASK_FEATURE_PERMISSIONS.split) && (isManager || isResponsible) && !finished
       && !task.isProject && !task.isRecurring && !task.split?.splitAtUtc) {
     buttons.push(<button key="split" type="button" className={btn} onClick={() => setDialog('split')}><Split className="w-3.5 h-3.5" />تقسیم به چند فعالیت</button>);
   }

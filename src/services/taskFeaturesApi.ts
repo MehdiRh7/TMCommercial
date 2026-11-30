@@ -54,6 +54,8 @@ export const TASK_FEATURE_PERMISSIONS = {
   edit: 'Tasks.Edit',
   manageStatuses: 'Tasks.ManageStatuses',
   manageTemplates: 'Tasks.ManageTemplates',
+  /** Splitting a task into several (تقسیم فعالیت). */
+  split: 'Tasks.Split',
 } as const;
 
 // ------------------------------------------------------------------ archive, quick add, bulk

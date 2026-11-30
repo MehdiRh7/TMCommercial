@@ -29,11 +29,11 @@ export const TaskSplitPanel: React.FC<{ task: Task; refreshKey?: number; onOpenT
 
   return (
     <div className="space-y-2.5">
-      {info.source && (
+      {info.fromSplit && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-indigo-100 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/10 px-3.5 py-2.5 text-xs text-indigo-900 dark:text-indigo-200">
           <CornerUpRight className="w-4 h-4 shrink-0" />
-          <span>این فعالیت بخشی از تقسیم{info.source.title ? <> «<b>{info.source.title}</b>»</> : ' یک فعالیت دیگر'} است.</span>
-          {open(info.source.id)}
+          <span>این فعالیت بخشی از تقسیم{info.source ? <> «<b>{info.source.title}</b>»</> : ' یک فعالیت دیگر'} است.</span>
+          {info.source && open(info.source.id)}
         </div>
       )}
 
@@ -41,7 +41,7 @@ export const TaskSplitPanel: React.FC<{ task: Task; refreshKey?: number; onOpenT
         <section className="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/60 dark:bg-amber-500/10 p-3.5 space-y-3">
           <header className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-extrabold text-amber-900 dark:text-amber-200">
-              <Lock className="w-4 h-4" /> تقسیم‌شده به {toPersianDigits(info.parts.length)} فعالیت
+              <Lock className="w-4 h-4" /> تقسیم‌شده به {toPersianDigits(info.totalParts || info.parts.length)} فعالیت
             </div>
             <span className="text-[11px] text-amber-800/80 dark:text-amber-200/70">{formatJalaliDay(info.splitAtUtc)}</span>
           </header>
@@ -49,14 +49,14 @@ export const TaskSplitPanel: React.FC<{ task: Task; refreshKey?: number; onOpenT
             این فعالیت دیگر قابل تغییر نیست و در تاریخچه می‌ماند؛ کار روی بخش‌های آن ادامه پیدا می‌کند و وقتی همه‌ی بخش‌ها تمام شدند، خودش هم تمام می‌شود.
           </p>
 
-          {info.parts.length > 0 && (
+          {(info.totalParts || info.parts.length) > 0 && (
             <>
               <div className="flex items-center gap-2">
                 <div className="flex-1 h-2 rounded-full bg-white/70 dark:bg-slate-900/50 overflow-hidden">
-                  <div className="h-full bg-emerald-500 transition-all" style={{ width: `${Math.round((info.completedParts / info.parts.length) * 100)}%` }} />
+                  <div className="h-full bg-emerald-500 transition-all" style={{ width: `${Math.round((info.completedParts / (info.totalParts || info.parts.length)) * 100)}%` }} />
                 </div>
                 <span className="text-[11px] font-bold text-amber-900 dark:text-amber-200 tabular-nums">
-                  {toPersianDigits(info.completedParts)} از {toPersianDigits(info.parts.length)} تمام شده
+                  {toPersianDigits(info.completedParts)} از {toPersianDigits(info.totalParts || info.parts.length)} تمام شده
                 </span>
               </div>
               <ul className="space-y-1.5">
@@ -74,6 +74,11 @@ export const TaskSplitPanel: React.FC<{ task: Task; refreshKey?: number; onOpenT
                   );
                 })}
               </ul>
+              {info.totalParts > info.parts.length && (
+                <p className="text-[11px] text-amber-900/70 dark:text-amber-200/70">
+                  {toPersianDigits(info.totalParts - info.parts.length)} بخش دیگر هم هست که به آن‌ها دسترسی ندارید.
+                </p>
+              )}
             </>
           )}
         </section>

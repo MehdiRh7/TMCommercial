@@ -314,6 +314,8 @@ interface TaskDto {
     source: { id: string; title: string; status: string } | null;
     parts: { id: string; title: string; status: string; dueDate: string; responsible: UserSummaryDto | null }[];
     completedParts: number;
+    totalParts: number;
+    fromSplit: boolean;
   } | null;
   title: string;
   description: string | null;
@@ -1594,6 +1596,8 @@ function mapSplit(split: TaskDto['split']): Task['split'] {
     source: split.source ? { id: split.source.id, title: split.source.title, status: STATUS_FROM_API[split.source.status] || 'todo' } : undefined,
     parts: (split.parts || []).map((p) => ({ id: p.id, title: p.title, status: STATUS_FROM_API[p.status] || 'todo', dueDate: p.dueDate, responsibleName: p.responsible?.displayName })),
     completedParts: split.completedParts || 0,
+    totalParts: split.totalParts || 0,
+    fromSplit: !!split.fromSplit,
   };
 }
 
@@ -1727,9 +1731,10 @@ async function mapBoardTask(item: TaskBoardItemDto, accessLists: string[][]): Pr
   const split = item.splitAtUtc || item.splitFromTaskId
     ? {
         splitAtUtc: item.splitAtUtc || undefined,
-        source: item.splitFromTaskId ? { id: item.splitFromTaskId, title: '', status: 'todo' as TaskStatus } : undefined,
         parts: [],
         completedParts: 0,
+        totalParts: 0,
+        fromSplit: !!item.splitFromTaskId,
       }
     : undefined;
   return { ...task, teamMemberNames: undefined, responsiblePostIds: undefined, hasPosts: item.hasPosts, split };

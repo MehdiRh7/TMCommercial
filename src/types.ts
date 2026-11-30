@@ -232,8 +232,12 @@ export interface TaskSplitInfo {
   splitAtUtc?: string;
   /** Set on a part: the task it came from. */
   source?: { id: string; title: string; status: TaskStatus };
+  /** Only the parts the viewer may open; the others are only counted (totalParts). */
   parts: TaskSplitPart[];
   completedParts: number;
+  totalParts: number;
+  /** True on a part, even when the task it came from is not one the viewer may open (then `source` is absent). */
+  fromSplit?: boolean;
 }
 
 /**
