@@ -202,6 +202,12 @@ export async function splitTask(taskId: string, parts: SplitPartInput[], note: s
   return result;
 }
 
+/** Once every part is done: those who may split the task approve, and only then it is finished. */
+export async function approveSplitTask(taskId: string) {
+  await apiRequest<unknown>('POST', `${TASKS}/${taskId}/split/approve`);
+  reloadTasksSoon(taskId);
+}
+
 export async function handOffTask(taskId: string, input: { toUserId?: string | null; toGroupId?: string | null; note: string }) {
   const result = await apiRequest<unknown>('POST', `${TASKS}/${taskId}/handoff`, {
     body: { toUserId: input.toUserId || null, toGroupId: input.toGroupId || null, note: input.note.trim() },

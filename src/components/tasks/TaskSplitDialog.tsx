@@ -1,12 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { Paperclip, Plus, Trash2, UserCheck, X } from 'lucide-react';
-import type { Task, User } from '../../types';
+import { MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_LABEL, type Attachment, type Task, type User } from '../../types';
 import { AdminDialog, Field, inputClass, Notice, PrimaryButton, SecondaryButton } from '../admin/AdminUi';
 import { JalaliDatePicker } from '../JalaliDatePicker';
 import { showToast } from '../../utils/toast';
 import { userErrorMessage } from '../../utils/errorMessages';
 import { formatFileSize, formatJalaliDay, toPersianDigits } from '../../utils/helpers';
 import { splitTask } from '../../services/taskFeaturesApi';
+import { uploadTaskAttachment } from '../../services/nexusApi';
+import { readFileAsDataUrl } from '../../utils/storage';
+import { isAllowedUploadFile, UPLOAD_TYPE_ERROR_MESSAGE, ALLOWED_UPLOAD_ACCEPT } from '../../utils/uploadPolicy';
 import { useAssignableUsers } from './useAssignableUsers';
 
 const MAX_PARTS = 20;
@@ -18,10 +21,13 @@ interface PartDraft {
   /** yyyy-MM-dd; empty means the split task's own due date. */
   dueDate: string | undefined;
   people: string[];
+  /** Attachments of the split task this part gets a copy of (Attachment.id). */
   files: string[];
+  /** Files added for this part alone. */
+  newFiles: Attachment[];
 }
 
-const emptyPart = (key: number): PartDraft => ({ key, title: '', description: '', dueDate: undefined, people: [], files: [] });
+const emptyPart = (key: number): PartDraft => ({ key, title: '', description: '', dueDate: undefined, people: [], files: [], newFiles: [] });
 
 /**
  * «تقسیم به چند فعالیت»: the task becomes several tasks of its own, each given to its own people - the person
@@ -34,6 +40,7 @@ export const TaskSplitDialog: React.FC<{ task: Task; currentUser: User; onClose:
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [reading, setReading] = useState(false);
 
   const everyone = useMemo(() => [currentUser, ...people], [currentUser, people]);
   const nameOf = (id: string) => (id === currentUser.id ? 'خودم' : everyone.find((u) => u.id === id)?.name || everyone.find((u) => u.id === id)?.username || '—');
@@ -42,6 +49,28 @@ export const TaskSplitDialog: React.FC<{ task: Task; currentUser: User; onClose:
   const change = (key: number, patch: Partial<PartDraft>) => setParts((list) => list.map((p) => (p.key === key ? { ...p, ...patch } : p)));
   const addPart = () => setParts((list) => (list.length >= MAX_PARTS ? list : [...list, emptyPart(Math.max(...list.map((p) => p.key)) + 1)]));
   const removePart = (key: number) => setParts((list) => (list.length <= 2 ? list : list.filter((p) => p.key !== key)));
+
+  const addFiles = async (key: number, list: FileList | null) => {
+    if (!list || list.length === 0) return;
+    setReading(true);
+    try {
+      const added: Attachment[] = [];
+      for (const file of Array.from(list)) {
+        if (!isAllowedUploadFile(file)) { setError(UPLOAD_TYPE_ERROR_MESSAGE); continue; }
+        if (file.size > MAX_ATTACHMENT_BYTES) { setError(`حجم فایل «${file.name}» بیشتر از ${MAX_ATTACHMENT_LABEL} است.`); continue; }
+        added.push({
+          id: `new-${key}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: file.name, size: file.size, type: file.type || 'application/octet-stream',
+          dataUrl: await readFileAsDataUrl(file), createdAt: new Date().toISOString(),
+        });
+      }
+      setParts((current) => current.map((p) => (p.key === key ? { ...p, newFiles: [...p.newFiles, ...added] } : p)));
+    } catch {
+      setError('خواندن فایل انجام نشد. دوباره تلاش کنید.');
+    } finally {
+      setReading(false);
+    }
+  };
 
   const problems = parts.map((p) => {
     if (!p.title.trim()) return 'عنوان را بنویسید.';
@@ -55,7 +84,7 @@ export const TaskSplitDialog: React.FC<{ task: Task; currentUser: User; onClose:
     if (!valid) { setError('بخش‌های دارای ایراد را اصلاح کنید.'); return; }
     setSaving(true);
     try {
-      await splitTask(task.id, parts.map((p) => ({
+      const made = await splitTask(task.id, parts.map((p) => ({
         title: p.title,
         description: p.description,
         dueDate: p.dueDate,
@@ -63,6 +92,14 @@ export const TaskSplitDialog: React.FC<{ task: Task; currentUser: User; onClose:
         fileLinkIds: p.files,
       })), note);
       showToast(`فعالیت به ${toPersianDigits(parts.length)} فعالیت تقسیم شد.`, 'ok');
+      // The parts exist now: the files added for a part go to it (one by one, like any file added to a task).
+      const failed: string[] = [];
+      for (const [index, part] of parts.entries()) {
+        for (const file of part.newFiles) {
+          try { await uploadTaskAttachment(made.partIds[index], file); } catch { failed.push(`«${file.name}» (بخش ${toPersianDigits(index + 1)})`); }
+        }
+      }
+      if (failed.length > 0) showToast(`این فایل‌ها بارگذاری نشدند؛ از خود بخش دوباره اضافه کنید: ${failed.join('، ')}`, 'error');
       onClose();
     } catch (err) {
       setError(userErrorMessage(err, 'فعالیت تقسیم نشد.'));
@@ -79,14 +116,14 @@ export const TaskSplitDialog: React.FC<{ task: Task; currentUser: User; onClose:
       footer={
         <>
           <SecondaryButton type="button" onClick={onClose}>انصراف</SecondaryButton>
-          <PrimaryButton type="button" disabled={saving || !ready} onClick={save}>تقسیم به {toPersianDigits(parts.length)} فعالیت</PrimaryButton>
+          <PrimaryButton type="button" disabled={saving || reading || !ready} onClick={save}>تقسیم به {toPersianDigits(parts.length)} فعالیت</PrimaryButton>
         </>
       }
     >
       {error && <Notice type="error">{error}</Notice>}
       <div className="rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/30 px-3.5 py-2.5 text-xs leading-6 text-indigo-900 dark:text-indigo-200">
         هر بخش یک فعالیت تازه می‌شود و به افراد خودش سپرده می‌شود؛ بخشی را هم می‌توانید برای خودتان نگه دارید.
-        فعالیت اصلی در تاریخچه می‌ماند و حذف نمی‌شود، اما دیگر قابل تغییر نیست و وضعیتش با پیشرفت بخش‌ها همراه می‌شود.
+        فعالیت اصلی در تاریخچه می‌ماند و حذف نمی‌شود، اما دیگر قابل تغییر نیست و «درحال اجرا» می‌شود؛ وقتی همه‌ی بخش‌ها خاتمه یافتند، با تأیید مالک یا مسئولش خاتمه می‌یابد.
         <div className="mt-1 text-[11px] opacity-80">موعد فعالیت اصلی: {formatJalaliDay(task.dueDate)}؛ موعد هیچ بخشی نمی‌تواند دیرتر باشد.</div>
       </div>
 
@@ -163,6 +200,23 @@ export const TaskSplitDialog: React.FC<{ task: Task; currentUser: User; onClose:
                   </div>
                 </div>
               )}
+
+              <div>
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-indigo-400 cursor-pointer">
+                  <Paperclip className="w-3.5 h-3.5" /> افزودن پیوست تازه برای این بخش
+                  <input type="file" multiple accept={ALLOWED_UPLOAD_ACCEPT} className="hidden" onChange={(e) => { void addFiles(part.key, e.target.files); e.target.value = ''; }} />
+                </label>
+                {part.newFiles.length > 0 && (
+                  <ul className="mt-1.5 space-y-1">
+                    {part.newFiles.map((f) => (
+                      <li key={f.id} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
+                        <Paperclip className="w-3 h-3 text-slate-400" /><span className="truncate">{f.name}</span><span className="text-slate-400">({formatFileSize(f.size)})</span>
+                        <button type="button" onClick={() => change(part.key, { newFiles: part.newFiles.filter((x) => x.id !== f.id) })} className="p-0.5 text-slate-400 hover:text-rose-600 cursor-pointer" aria-label="برداشتن فایل"><X className="w-3 h-3" /></button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
 
               {problem && error && <p className="text-[11px] font-bold text-rose-600">{problem}</p>}
             </section>

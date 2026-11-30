@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { CornerUpRight, Lock, Split, User as UserIcon } from 'lucide-react';
 import { STATUSES, type Task } from '../../types';
 import { fetchTaskSplit } from '../../services/nexusApi';
+import { approveSplitTask } from '../../services/taskFeaturesApi';
+import { appConfirm } from '../../utils/appDialog';
+import { showToast } from '../../utils/toast';
+import { userErrorMessage } from '../../utils/errorMessages';
 import { formatJalaliDay, formatToJalali, toPersianDigits } from '../../utils/helpers';
 
 /**
@@ -9,8 +13,9 @@ import { formatJalaliDay, formatToJalali, toPersianDigits } from '../../utils/he
  * themselves, each one opening its own task. On a part: where it came from. The board carries only the marks; the
  * parts and the title of the source are read here, when the task is open (and again when the task changes).
  */
-export const TaskSplitPanel: React.FC<{ task: Task; refreshKey?: number; onOpenTask?: (taskId: string) => void }> = ({ task, refreshKey, onOpenTask }) => {
+export const TaskSplitPanel: React.FC<{ task: Task; refreshKey?: number; onOpenTask?: (taskId: string) => void; canApprove?: boolean }> = ({ task, refreshKey, onOpenTask, canApprove }) => {
   const [info, setInfo] = useState(task.split);
+  const [approving, setApproving] = useState(false);
   const marked = !!task.split;
   useEffect(() => {
     setInfo(task.split);
@@ -21,6 +26,21 @@ export const TaskSplitPanel: React.FC<{ task: Task; refreshKey?: number; onOpenT
   }, [task.id, task.status, marked, refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!info) return null;
+  const total = info.totalParts || info.parts.length;
+  // Every part is done but the split task is not finished by itself: those who may split it approve first.
+  const awaiting = !!info.splitAtUtc && total > 0 && info.completedParts === total && task.status !== 'completed';
+  const approve = async () => {
+    if (!(await appConfirm('همه‌ی بخش‌ها خاتمه یافته‌اند. پایان این فعالیت تأیید شود و خاتمه یابد؟', { confirmLabel: 'تأیید و خاتمه' }))) return;
+    setApproving(true);
+    try {
+      await approveSplitTask(task.id);
+      showToast('پایان فعالیت تأیید شد.', 'ok');
+    } catch (err) {
+      showToast(userErrorMessage(err, 'پایان فعالیت تأیید نشد.'), 'error');
+    } finally {
+      setApproving(false);
+    }
+  };
   const open = (id: string) => onOpenTask && (
     <button type="button" onClick={() => onOpenTask(id)} className="text-indigo-700 dark:text-indigo-300 font-bold hover:underline cursor-pointer">
       مشاهده
@@ -46,8 +66,17 @@ export const TaskSplitPanel: React.FC<{ task: Task; refreshKey?: number; onOpenT
             <span className="text-[11px] text-amber-800/80 dark:text-amber-200/70">{formatJalaliDay(info.splitAtUtc)}</span>
           </header>
           <p className="text-[11px] leading-6 text-amber-900/80 dark:text-amber-200/80">
-            این فعالیت دیگر قابل تغییر نیست و در تاریخچه می‌ماند؛ کار روی بخش‌های آن ادامه پیدا می‌کند و وقتی همه‌ی بخش‌ها تمام شدند، خودش هم تمام می‌شود.
+            این فعالیت دیگر قابل تغییر نیست و در تاریخچه می‌ماند؛ کار روی بخش‌های آن ادامه پیدا می‌کند و وقتی همه‌ی بخش‌ها خاتمه یافتند، با تأیید مالک یا مسئولش خاتمه می‌یابد.
           </p>
+
+          {awaiting && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 px-3 py-2 text-xs text-emerald-900 dark:text-emerald-200">
+              <span className="font-bold">همه‌ی بخش‌ها خاتمه یافته‌اند؛ منتظر تأیید پایان فعالیت.</span>
+              {canApprove
+                ? <button type="button" disabled={approving} onClick={approve} className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50">تأیید و خاتمه</button>
+                : <span className="opacity-80">تأیید با مالک یا مسئول فعالیت است.</span>}
+            </div>
+          )}
 
           {(info.totalParts || info.parts.length) > 0 && (
             <>

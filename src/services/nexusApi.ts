@@ -1087,7 +1087,8 @@ export const ACTIVITY_ACTION_TITLES: Record<string, string> = {
   'Task handed off': 'تحویل کار به فرد یا تیم دیگر',
   'Task split': 'تقسیم به چند فعالیت',
   'Created from split': 'ایجاد از تقسیم یک فعالیت',
-  'Split completed': 'تکمیل خودکار پس از اتمام همه‌ی بخش‌ها',
+  'Split completed': 'خاتمه‌ی همه‌ی بخش‌ها؛ منتظر تأیید پایان',
+  'Split approved': 'تأیید پایان و خاتمه‌ی فعالیت',
   'Split reopened': 'بازگشایی به‌خاطر بازشدن یک بخش',
   'Task archived': 'انتقال به بایگانی',
   'Task restored': 'بازگرداندن از بایگانی',
@@ -1770,6 +1771,11 @@ export function downloadAttachmentContent(fileId: string): Promise<string> {
 async function fetchTask(taskId: string): Promise<Task> {
   const [dto, comments, logs] = await Promise.all([getTaskDto(taskId), fetchCommentsIfAllowed(taskId), fetchActivity(taskId)]);
   return mapTask(dto, comments, logs);
+}
+
+/** Adds a new file to a task (a part just made by splitting another gets its own files this way). */
+export function uploadTaskAttachment(taskId: string, attachment: Attachment): Promise<void> {
+  return uploadAttachment(taskId, attachment);
 }
 
 async function uploadAttachment(taskId: string, attachment: Attachment): Promise<void> {

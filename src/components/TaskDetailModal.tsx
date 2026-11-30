@@ -725,7 +725,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
             </div>
           )}
 
-          <TaskSplitPanel task={task} refreshKey={refreshKey} onOpenTask={onOpenTask} />
+          <TaskSplitPanel task={task} refreshKey={refreshKey} onOpenTask={onOpenTask} canApprove={can(currentUser, 'Tasks.Split') && (isOwnerOrTaskAdmin || isAssignee)} />
 
           {/* Review through the approval chain (Workflow) */}
           {reviewOn && <TaskReviewBox task={task} canSubmit={!isSplit && can(currentUser, PERMISSIONS.tasksEdit) && (isOwnerOrTaskAdmin || (isAssignee && allowStatusUpdateForAssignee))} />}
