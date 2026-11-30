@@ -220,7 +220,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
             <p className="text-sm text-slate-400 dark:text-slate-500 font-medium">هیچ فعالیتی برای نمایش وجود ندارد</p>
           </div>
         ) : (
-          <ColumnSlider label="گروه‌ها">
+          <ColumnSlider label="ستون‌ها">
             {groups.map((group) => (
               <TaskGroupColumn
                 key={`${view.groupBy}:${group.key}`}

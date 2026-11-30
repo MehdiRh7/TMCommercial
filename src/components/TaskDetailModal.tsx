@@ -3,6 +3,7 @@ import { useFeature, FEATURE } from '../services/editionApi';
 import React, { useState, useEffect, useRef } from 'react';
 import { TaskTimePanel } from './work/TaskTimePanel';
 import { TaskFeatureActions } from './tasks/TaskFeatureActions';
+import { TaskVisualHistory } from './TaskVisualHistory';
 import { TaskSplitPanel } from './tasks/TaskSplitPanel';
 import { TaskReviewBox } from './approvals/TaskReviewBox';
 import { TaskExtrasPanel } from './tasks/TaskExtrasPanel';
@@ -74,7 +75,6 @@ interface TaskDetailModalProps {
   onOpenTask?: (taskId: string) => void;
 }
 
-const LOGS_PAGE_SIZE = 10;
 
 // Test only: set VITE_FAKE_LOGS=30 in .env.development to pad the history with fake entries.
 const fakeLogs = (taskId: string): TaskLog[] =>
@@ -115,10 +115,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
     [...(task.comments || [])].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
   );
   const [logsList, setLogsList] = useState<TaskLog[]>(task.logs || []);
-  const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
-  const [logsOpen, setLogsOpen] = useState(false);
-  const [detailTab, setDetailTab] = useState<'details' | 'chat' | 'history'>('details');
-  const [visibleLogCount, setVisibleLogCount] = useState(LOGS_PAGE_SIZE);
+  const [detailTab, setDetailTab] = useState<'details' | 'chat' | 'visual'>('details');
   const [isLoadingComments, setIsLoadingComments] = useState<boolean>(false);
   const [isLoadingLogs, setIsLoadingLogs] = useState<boolean>(false);
   const [newCommentText, setNewCommentText] = useState('');
@@ -427,12 +424,12 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
     }
   };
 
-  const tabBtn = (id: 'details' | 'chat' | 'history', label: string, count?: number) => (
+  const tabBtn = (id: 'details' | 'chat' | 'visual', label: string, count?: number) => (
     <button
       type="button"
       role="tab"
       aria-selected={detailTab === id}
-      onClick={() => { setDetailTab(id); if (id === 'history') setLogsOpen(true); }}
+      onClick={() => setDetailTab(id)}
       className={`relative h-11 px-1 text-sm font-semibold cursor-pointer transition-colors ${detailTab === id ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'}`}
     >
       {label}
@@ -511,7 +508,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           <div className="mt-2 flex items-center gap-5" role="tablist">
             {tabBtn('details', 'جزئیات')}
             {canUseConversation && !conversationDenied && tabBtn('chat', 'گفتگو', commentsList.length)}
-            {tabBtn('history', 'تاریخچه')}
+            {tabBtn('visual', 'مسیر و تاریخچه')}
           </div>
         </div>
 
@@ -1263,92 +1260,8 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
           </>)}
 
-          {/* Activity Log / Change History Timeline */}
-          {detailTab === 'history' && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => setLogsOpen((v) => !v)}
-                aria-expanded={logsOpen}
-                className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5 cursor-pointer"
-              >
-                <ChevronLeft
-                  className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${logsOpen ? '-rotate-90' : ''}`}
-                />
-                <History className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                <span>تاریخچه و لاگ تغییرات فعالیت ({toPersianDigits(logsList.length)})</span>
-              </button>
-              {isLoadingLogs && (
-                <span className="text-[10px] text-indigo-600 dark:text-indigo-400 animate-pulse font-medium">
-                  در حال بارگذاری تغییرات...
-                </span>
-              )}
-            </div>
-
-            {!logsOpen ? null : logsList.length === 0 ? (
-              <div className="p-4 text-center text-xs text-slate-400 bg-slate-50/50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
-                هنوز هیچ لاگ رویداد یا تغییری ثبت نشده است.
-              </div>
-            ) : (
-              <div
-                className="space-y-2 max-h-80 overflow-y-auto pr-1"
-                onScroll={(e) => {
-                  const el = e.currentTarget;
-                  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 24) {
-                    setVisibleLogCount((n) => Math.min(n + LOGS_PAGE_SIZE, logsList.length));
-                  }
-                }}
-              >
-                {logsList.slice(0, visibleLogCount).map((log) => {
-                  const isOpen = expandedLogId === log.id;
-                  return (
-                    <div
-                      key={log.id}
-                      className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700/60 rounded-xl text-xs"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setExpandedLogId(isOpen ? null : log.id)}
-                        aria-expanded={isOpen}
-                        className="w-full p-3 flex items-center justify-between gap-2 text-right cursor-pointer"
-                      >
-                        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                          <ChevronLeft
-                            className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${isOpen ? '-rotate-90' : ''}`}
-                          />
-                          <span className="font-bold text-slate-800 dark:text-slate-100 bg-slate-200/60 dark:bg-slate-700/60 px-2 py-0.5 rounded-md text-[11px]">
-                            {log.userName || 'کاربر سیستم'}
-                          </span>
-                          <span className="font-bold text-indigo-700 dark:text-indigo-300">
-                            {log.action}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1 text-[10px] text-slate-400 font-medium shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2 py-1 rounded-lg">
-                          <Clock className="w-3 h-3 text-indigo-500" />
-                          <span>{formatToJalali(log.createdAt)}</span>
-                        </div>
-                      </button>
-                      {isOpen && log.details && (
-                        <div className="mx-3 mb-3 text-[11px] text-slate-600 dark:text-slate-300 font-medium leading-relaxed bg-white/70 dark:bg-slate-900/60 p-2 rounded-lg border border-slate-200/60 dark:border-slate-700/50">
-                          {log.details.includes(' | ') ? (
-                            <ul className="space-y-1 list-disc list-inside">
-                              {log.details.split(' | ').map((item, idx) => (
-                                <li key={idx} className="text-slate-700 dark:text-slate-200">{item}</li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p>{log.details}</p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-          )}
+          {/* The task's path through its stages, who held it, and its full history */}
+          {detailTab === 'visual' && <TaskVisualHistory logs={logsList} currentStatus={task.status} createdAt={task.createdAt} creatorName={task.ownerName} dueDate={task.dueDate} />}
 
         </div>
 

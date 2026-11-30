@@ -1,15 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { toPersianDigits } from '../utils/helpers';
 
 /**
  * Columns side by side in a row that slides sideways instead of wrapping under each other: each child gets a fixed
- * share of the width (one on a phone, two, then four), the row snaps to a column, and arrows - shown only when there
- * is more than fits - move it by about a screenful. The scroll bar and a swipe work too.
+ * share of the width (one on a phone, two, then four) and the row snaps to a column. A bar above the row says which
+ * columns are showing («ستون ۱ تا ۴ از ۹») and has clear previous / next buttons - shown only when there are more
+ * columns than fit. The scroll bar and a swipe work too.
  */
 export const ColumnSlider: React.FC<{ children: React.ReactNode; label: string }> = ({ children, label }) => {
   const row = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
+  const [range, setRange] = useState<[number, number]>([1, 1]);
+  const total = React.Children.count(children);
 
   // The row is right-to-left: «next» (more columns) is towards the left, where scrollLeft goes negative.
   const measure = useCallback(() => {
@@ -19,6 +23,15 @@ export const ColumnSlider: React.FC<{ children: React.ReactNode; label: string }
     const pos = Math.abs(el.scrollLeft);
     setCanPrev(pos > 4);
     setCanNext(max - pos > 4);
+    // The columns that are (mostly) inside the row.
+    const box = el.getBoundingClientRect();
+    const showing: number[] = [];
+    Array.from(el.children).forEach((child, i) => {
+      const r = (child as HTMLElement).getBoundingClientRect();
+      const visible = Math.min(r.right, box.right) - Math.max(r.left, box.left);
+      if (visible > r.width * 0.5) showing.push(i + 1);
+    });
+    if (showing.length > 0) setRange([showing[0], showing[showing.length - 1]]);
   }, []);
 
   useEffect(() => {
@@ -38,9 +51,21 @@ export const ColumnSlider: React.FC<{ children: React.ReactNode; label: string }
     el.scrollBy({ left: (towardsEnd ? 1 : -1) * (rtl ? -1 : 1) * amount, behavior: 'smooth' });
   };
 
-  const arrow = 'absolute top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-md text-slate-600 dark:text-slate-200 hover:text-indigo-700 flex items-center justify-center cursor-pointer';
+  const more = canPrev || canNext;
+  const button = 'h-9 px-3 inline-flex items-center gap-1 rounded-xl border text-xs font-bold transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 enabled:hover:bg-indigo-600 enabled:hover:border-indigo-600 enabled:hover:text-white';
   return (
-    <div className="relative" role="region" aria-label={label}>
+    <div role="region" aria-label={label}>
+      {more && (
+        <div className="flex items-center justify-between gap-3 mb-2 px-1">
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {label}: {toPersianDigits(range[0])} تا {toPersianDigits(range[1])} از {toPersianDigits(total)}
+          </span>
+          <div className="flex items-center gap-2">
+            <button type="button" disabled={!canPrev} onClick={() => slide(false)} className={button} aria-label="ستون‌های قبلی"><ChevronRight className="w-4 h-4" /> قبلی</button>
+            <button type="button" disabled={!canNext} onClick={() => slide(true)} className={button} aria-label="ستون‌های بعدی">بعدی <ChevronLeft className="w-4 h-4" /></button>
+          </div>
+        </div>
+      )}
       <div
         ref={row}
         onScroll={measure}
@@ -50,12 +75,6 @@ export const ColumnSlider: React.FC<{ children: React.ReactNode; label: string }
           <div className="snap-start shrink-0 w-[88%] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)] min-w-0">{child}</div>
         ))}
       </div>
-      {canPrev && (
-        <button type="button" onClick={() => slide(false)} className={`${arrow} right-1`} aria-label="ستون‌های قبلی"><ChevronRight className="w-5 h-5" /></button>
-      )}
-      {canNext && (
-        <button type="button" onClick={() => slide(true)} className={`${arrow} left-1`} aria-label="ستون‌های بعدی"><ChevronLeft className="w-5 h-5" /></button>
-      )}
     </div>
   );
 };
