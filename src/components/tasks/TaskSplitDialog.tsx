@@ -298,39 +298,61 @@ export const TaskSplitDialog: React.FC<{ task: Task; currentUser: User; onClose:
                 </div>
 
                 {expanded && (
-                  <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-700/60 p-3">
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs font-bold text-slate-600 dark:text-slate-300">توضیحات</span>
-                        {task.description && !part.description && (
-                          <button type="button" className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 cursor-pointer" onClick={() => change(part.key, { description: task.description || '' })}>استفاده از توضیحات فعالیت اصلی</button>
+                  <div className="mt-2 grid grid-cols-1 lg:grid-cols-2 gap-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-700/60 p-3">
+                    {/* Description */}
+                    <section className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 space-y-2">
+                      <header>
+                        <h5 className="text-xs font-extrabold text-slate-800 dark:text-slate-100">توضیحات این فعالیت</h5>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">اختیاری. اگر خالی بماند، فعالیت بدون توضیح ساخته می‌شود.</p>
+                      </header>
+                      <textarea className={`${cell} ${ok} !h-24 py-2`} value={part.description} maxLength={4000} onChange={(e) => change(part.key, { description: e.target.value })} placeholder="توضیح این بخش را بنویسید…" />
+                      {task.description && !part.description && (
+                        <button type="button" className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer" onClick={() => change(part.key, { description: task.description || '' })}>
+                          ← کپی توضیحات فعالیت اصلی در اینجا
+                        </button>
+                      )}
+                    </section>
+
+                    {/* Attachments */}
+                    <section className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3 space-y-3">
+                      <header>
+                        <h5 className="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5"><Paperclip className="w-3.5 h-3.5" />پیوست‌های این فعالیت</h5>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">اختیاری. از پیوست‌های فعالیت اصلی انتخاب کنید یا فایل تازه بگذارید.</p>
+                      </header>
+
+                      <div>
+                        <h6 className="text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">پیوست‌های فعالیت اصلی <span className="font-normal text-slate-400">(تیک بزنید تا یک نسخه به این فعالیت برسد)</span></h6>
+                        {attachments.length > 0 ? (
+                          <div className="space-y-1">
+                            {attachments.map((a) => (
+                              <label key={a.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+                                <input type="checkbox" checked={part.files.includes(a.id)} onChange={(e) => change(part.key, { files: e.target.checked ? [...part.files, a.id] : part.files.filter((x) => x !== a.id) })} />
+                                <span className="truncate flex-1">{a.name}</span>
+                                <span className="text-slate-400 shrink-0">{formatFileSize(a.size)}</span>
+                              </label>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-[11px] text-slate-400">فعالیت اصلی پیوستی ندارد.</p>
                         )}
                       </div>
-                      <textarea className={`${cell} ${ok} !h-24 py-2`} value={part.description} maxLength={4000} onChange={(e) => change(part.key, { description: e.target.value })} placeholder="خالی بماند تا بدون توضیح ساخته شود" />
-                    </div>
-                    <div className="space-y-2">
-                      <span className="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1"><Paperclip className="w-3.5 h-3.5" />پیوست‌ها</span>
-                      {attachments.length > 0 && (
-                        <div className="space-y-1">
-                          {attachments.map((a) => (
-                            <label key={a.id} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 cursor-pointer">
-                              <input type="checkbox" checked={part.files.includes(a.id)} onChange={(e) => change(part.key, { files: e.target.checked ? [...part.files, a.id] : part.files.filter((x) => x !== a.id) })} />
-                              <span className="truncate">{a.name}</span><span className="text-slate-400">({formatFileSize(a.size)})</span>
-                            </label>
-                          ))}
-                        </div>
-                      )}
-                      {part.newFiles.map((f) => (
-                        <div key={f.id} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
-                          <span className="truncate">{f.name}</span><span className="text-slate-400">({formatFileSize(f.size)})</span>
-                          <button type="button" onClick={() => change(part.key, { newFiles: part.newFiles.filter((x) => x.id !== f.id) })} className="p-0.5 text-slate-400 hover:text-rose-600 cursor-pointer" aria-label="برداشتن فایل"><X className="w-3 h-3" /></button>
-                        </div>
-                      ))}
-                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-indigo-400 cursor-pointer">
-                        <Plus className="w-3.5 h-3.5" /> پیوست تازه
-                        <input type="file" multiple accept={ALLOWED_UPLOAD_ACCEPT} className="hidden" onChange={(e) => { void addFiles(part.key, e.target.files); e.target.value = ''; }} />
-                      </label>
-                    </div>
+
+                      <div className="border-t border-slate-100 dark:border-slate-800 pt-2">
+                        <h6 className="text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">پیوست تازه <span className="font-normal text-slate-400">(فقط برای همین فعالیت)</span></h6>
+                        {part.newFiles.map((f) => (
+                          <div key={f.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-slate-700 dark:text-slate-200">
+                            <Paperclip className="w-3 h-3 text-slate-400 shrink-0" />
+                            <span className="truncate flex-1">{f.name}</span>
+                            <span className="text-slate-400 shrink-0">{formatFileSize(f.size)}</span>
+                            <button type="button" onClick={() => change(part.key, { newFiles: part.newFiles.filter((x) => x.id !== f.id) })} className="p-0.5 text-slate-400 hover:text-rose-600 cursor-pointer" aria-label="برداشتن فایل"><X className="w-3 h-3" /></button>
+                          </div>
+                        ))}
+                        <label className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-600 text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-indigo-400 cursor-pointer">
+                          <Plus className="w-3.5 h-3.5" /> انتخاب فایل
+                          <input type="file" multiple accept={ALLOWED_UPLOAD_ACCEPT} className="hidden" onChange={(e) => { void addFiles(part.key, e.target.files); e.target.value = ''; }} />
+                        </label>
+                      </div>
+                    </section>
                   </div>
                 )}
               </li>
