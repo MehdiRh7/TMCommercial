@@ -53,6 +53,12 @@ export function formatFileSize(bytes: number): string {
 }
 
 // Format ISO string to Shamsi / Jalali date and time string
+/** Only the day of a date: «۱۴۰۵/۰۹/۲۹». */
+export function formatJalaliDay(dateString: string): string {
+  const full = formatISOToJalaliDateTime(dateString);
+  return /[۰-۹]{4}\/[۰-۹]{2}\/[۰-۹]{2}/.exec(full)?.[0] ?? full;
+}
+
 export function formatToJalali(dateString: string): string {
   return formatISOToJalaliDateTime(dateString);
 }

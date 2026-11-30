@@ -308,6 +308,13 @@ interface RepetitiveTaskDto {
 
 interface TaskDto {
   id: string;
+  /** On a split task its parts, on a part the task it came from; absent on every other task. */
+  split?: {
+    splitAtUtc: string | null;
+    source: { id: string; title: string; status: string } | null;
+    parts: { id: string; title: string; status: string; dueDate: string; responsible: UserSummaryDto | null }[];
+    completedParts: number;
+  } | null;
   title: string;
   description: string | null;
   isProject: boolean;
@@ -396,6 +403,9 @@ interface TaskBoardItemDto {
   commentCount: number;
   createdAtUtc: string;
   modifiedAtUtc: string | null;
+  /** Set on a split task and on a part of one; their details are read with the task (fetchTaskSplit). */
+  splitAtUtc?: string | null;
+  splitFromTaskId?: string | null;
 }
 interface TaskBoardPageDto {
   items: TaskBoardItemDto[];
@@ -1073,6 +1083,10 @@ export const ACTIVITY_ACTION_TITLES: Record<string, string> = {
   'Subtask completed': 'انجام زیرفعالیت',
   'Subtask reopened': 'بازگشایی زیرفعالیت',
   'Task handed off': 'تحویل کار به فرد یا تیم دیگر',
+  'Task split': 'تقسیم به چند فعالیت',
+  'Created from split': 'ایجاد از تقسیم یک فعالیت',
+  'Split completed': 'تکمیل خودکار پس از اتمام همه‌ی بخش‌ها',
+  'Split reopened': 'بازگشایی به‌خاطر بازشدن یک بخش',
   'Task archived': 'انتقال به بایگانی',
   'Task restored': 'بازگرداندن از بایگانی',
   'Submitted for review': 'ارسال برای بازبینی',
@@ -1170,6 +1184,7 @@ async function mapTask(dto: TaskDto, comments?: TaskComment[], logs?: TaskLog[],
     tags: (dto.tags || []).map((t) => t.name),
     isProject: dto.isProject,
     parentTaskId: dto.parentTaskId || undefined,
+    split: mapSplit(dto.split),
     isRecurring: dto.isRecurring,
     recurringConfig: dto.recurrence ? mapRecurrence(dto.recurrence) : undefined,
     projectCharter: hasCharter
@@ -1572,6 +1587,21 @@ export async function deleteMyTeam(teamId: string): Promise<void> {
 
 const TASKS = '/api/task-management/tasks';
 
+function mapSplit(split: TaskDto['split']): Task['split'] {
+  if (!split) return undefined;
+  return {
+    splitAtUtc: split.splitAtUtc || undefined,
+    source: split.source ? { id: split.source.id, title: split.source.title, status: STATUS_FROM_API[split.source.status] || 'todo' } : undefined,
+    parts: (split.parts || []).map((p) => ({ id: p.id, title: p.title, status: STATUS_FROM_API[p.status] || 'todo', dueDate: p.dueDate, responsibleName: p.responsible?.displayName })),
+    completedParts: split.completedParts || 0,
+  };
+}
+
+/** The parts of a split task, or the task a part came from, read with the task (the board carries only the marks). */
+export async function fetchTaskSplit(taskId: string): Promise<Task['split']> {
+  return mapSplit((await getTaskDto(taskId)).split);
+}
+
 async function getTaskDto(taskId: string): Promise<TaskDto> {
   return request<TaskDto>('GET', `${TASKS}/${taskId}`);
 }
@@ -1693,7 +1723,16 @@ async function mapBoardTask(item: TaskBoardItemDto, accessLists: string[][]): Pr
     posts: item.postIds.map((postId) => ({ postId, role: 'access', title: '', code: '', place: '', holderUserId: null, holderName: null })),
   } as unknown as TaskDto;
   const task = await mapTask(asTaskDto, undefined, undefined, { partial: true });
-  return { ...task, teamMemberNames: undefined, responsiblePostIds: undefined, hasPosts: item.hasPosts };
+  // Only the marks come with the board; the parts and the task a part came from are read when the task is opened.
+  const split = item.splitAtUtc || item.splitFromTaskId
+    ? {
+        splitAtUtc: item.splitAtUtc || undefined,
+        source: item.splitFromTaskId ? { id: item.splitFromTaskId, title: '', status: 'todo' as TaskStatus } : undefined,
+        parts: [],
+        completedParts: 0,
+      }
+    : undefined;
+  return { ...task, teamMemberNames: undefined, responsiblePostIds: undefined, hasPosts: item.hasPosts, split };
 }
 
 /**

@@ -3,6 +3,7 @@ import { useFeature, FEATURE } from '../services/editionApi';
 import React, { useState, useEffect, useRef } from 'react';
 import { TaskTimePanel } from './work/TaskTimePanel';
 import { TaskFeatureActions } from './tasks/TaskFeatureActions';
+import { TaskSplitPanel } from './tasks/TaskSplitPanel';
 import { TaskReviewBox } from './approvals/TaskReviewBox';
 import { TaskExtrasPanel } from './tasks/TaskExtrasPanel';
 import { TaskPlanningPanel } from './tasks/TaskPlanningPanel';
@@ -69,6 +70,8 @@ interface TaskDetailModalProps {
   onConvertToTask?: (title: string, description?: string, parent?: { id: string; title: string }) => void;
   /** Changes when the live channel says this task changed while it is open: the conversation and history are read again. */
   refreshKey?: number;
+  /** Opens another task in this panel (the parts of a split task, the task a part came from). */
+  onOpenTask?: (taskId: string) => void;
 }
 
 const LOGS_PAGE_SIZE = 10;
@@ -100,6 +103,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
   onFinalizeProject,
   onConvertToTask,
   refreshKey,
+  onOpenTask,
 }) => {
   const reviewOn = useFeature(FEATURE.taskReview);
   const workTypesOn = useFeature(FEATURE.workTypes);
@@ -229,8 +233,10 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
   const allowStatusUpdateForAssignee = task.allowAssigneeStatusUpdate !== false;
 
-  const isAutoStatusTask = task.isProject || task.isRecurring || (task.projectSubTasks && task.projectSubTasks.length > 0);
-  const currentComputedStatus = isAutoStatusTask ? computeAutoTaskStatus(task.projectSubTasks) : task.status;
+  // A split task is locked: nothing changes it, its parts carry on the work and its status follows them.
+  const isSplit = !!task.split?.splitAtUtc;
+  const isAutoStatusTask = task.isProject || task.isRecurring || (task.projectSubTasks && task.projectSubTasks.length > 0) || isSplit;
+  const currentComputedStatus = isAutoStatusTask && !isSplit ? computeAutoTaskStatus(task.projectSubTasks) : task.status;
 
   // Permissions:
   // Status Change: allowed for the admin/ManageAll, the task's real owner, or its assignee (when
@@ -241,9 +247,9 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
   // Edit / Delete: STRICTLY for System Admin or Task Creator / Real Owner.
   // Assignees and Team Members who are NOT the original creator/admin can NEVER edit or delete!
   const isOwnerOrTaskAdmin = isAdmin || (isTaskCreator && (!isAssignee && !isTeamMember || isTaskCreator)) || isOwnerByDetails;
-  const canEditTask = isOwnerOrTaskAdmin && can(currentUser, PERMISSIONS.tasksEdit);
-  const canDeleteTask = isOwnerOrTaskAdmin && can(currentUser, PERMISSIONS.tasksDelete);
-  const canComment = can(currentUser, PERMISSIONS.tasksComment);
+  const canEditTask = isOwnerOrTaskAdmin && can(currentUser, PERMISSIONS.tasksEdit) && !isSplit;
+  const canDeleteTask = isOwnerOrTaskAdmin && can(currentUser, PERMISSIONS.tasksDelete) && !isSplit;
+  const canComment = can(currentUser, PERMISSIONS.tasksComment) && !isSplit;
 
   const statusCfg = STATUSES[currentComputedStatus] || STATUSES.todo;
 
@@ -556,7 +562,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                   </span>
                   {isAutoStatusTask && (
                     <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">
-                      (محاسبه بر اساس زیرمجموعه‌ها)
+                      ({isSplit ? 'بر اساس پیشرفت بخش‌ها' : 'محاسبه بر اساس زیرمجموعه‌ها'})
                     </span>
                   )}
                 </div>
@@ -719,8 +725,10 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
             </div>
           )}
 
+          <TaskSplitPanel task={task} refreshKey={refreshKey} onOpenTask={onOpenTask} />
+
           {/* Review through the approval chain (Workflow) */}
-          {reviewOn && <TaskReviewBox task={task} canSubmit={can(currentUser, PERMISSIONS.tasksEdit) && (isOwnerOrTaskAdmin || (isAssignee && allowStatusUpdateForAssignee))} />}
+          {reviewOn && <TaskReviewBox task={task} canSubmit={!isSplit && can(currentUser, PERMISSIONS.tasksEdit) && (isOwnerOrTaskAdmin || (isAssignee && allowStatusUpdateForAssignee))} />}
 
           {/* Track 1: hand-off, many subtasks, save as template, archive; work type and fields; what stands between the task and done */}
           <TaskFeatureActions

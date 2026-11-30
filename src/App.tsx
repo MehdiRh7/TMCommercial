@@ -866,6 +866,16 @@ export default function App() {
     setIsDetailModalOpen(true);
   }, []);
 
+  // Another task from inside the open one (the parts of a split task and where a part came from): from the board's list.
+  const tasksRef = useRef<Task[]>([]);
+  tasksRef.current = tasks;
+  const handleOpenTaskById = useCallback((taskId: string) => {
+    const found = tasksRef.current.find((t) => t.id === taskId);
+    if (!found) { showToast('این فعالیت در فهرست شما نیست یا دسترسی به آن ندارید.', 'error'); return; }
+    setSelectedTaskForDetail(found);
+    setIsDetailModalOpen(true);
+  }, []);
+
   const handleOpenProjectDetails = useCallback(async (task: Task) => {
     // The board does not carry the charter (and the project screen saves it): it reads the whole task first.
     let full = task;
@@ -1889,6 +1899,7 @@ export default function App() {
             onFinalizeProject={handleFinalizeProject}
             onConvertToTask={handleConvertToTask}
             refreshKey={detailRefreshKey}
+            onOpenTask={handleOpenTaskById}
           />
         )}
 

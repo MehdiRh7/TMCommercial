@@ -172,6 +172,34 @@ export async function saveTaskExtras(taskId: string, workTypeId: string | null, 
 // ------------------------------------------------------------------ hand-off
 
 /** Hand the task to another person and/or team, with a note. The server does not announce it, so the board is reloaded here. */
+/** One part of a split task (see TaskSplitDialog). `dueDate` is yyyy-MM-dd; none means the split task's own. */
+export interface SplitPartInput {
+  title: string;
+  description?: string;
+  dueDate?: string;
+  responsibleUserIds: string[];
+  /** The ids of the split task's attachments (Attachment.id) the part gets a copy of. */
+  fileLinkIds: string[];
+}
+
+/** Splits the task into several, each given to its own people; the task stays, locked, as their record. */
+export async function splitTask(taskId: string, parts: SplitPartInput[], note: string) {
+  const result = await apiRequest<{ taskId: string; partIds: string[] }>('POST', `${TASKS}/${taskId}/split`, {
+    body: {
+      parts: parts.map((p) => ({
+        title: p.title.trim(),
+        description: p.description?.trim() || null,
+        dueDate: p.dueDate || null,
+        responsibleUserIds: p.responsibleUserIds,
+        fileLinkIds: p.fileLinkIds,
+      })),
+      note: note.trim() || null,
+    },
+  });
+  reloadTasksSoon(); // the parts are new tasks: the board is read again, not just this one
+  return result;
+}
+
 export async function handOffTask(taskId: string, input: { toUserId?: string | null; toGroupId?: string | null; note: string }) {
   const result = await apiRequest<unknown>('POST', `${TASKS}/${taskId}/handoff`, {
     body: { toUserId: input.toUserId || null, toGroupId: input.toGroupId || null, note: input.note.trim() },

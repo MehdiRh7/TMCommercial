@@ -214,6 +214,26 @@ export interface Task {
   updatedAt: string;
   /** The task's newer server fields, as the server sends them (see TaskServerFields). */
   server?: TaskServerFields;
+  /** Only on a split task (its parts) and on a part (the task it came from). */
+  split?: TaskSplitInfo;
+}
+
+/** A part of a split task, as the split task lists it. */
+export interface TaskSplitPart {
+  id: string;
+  title: string;
+  status: TaskStatus;
+  dueDate: string;
+  responsibleName?: string;
+}
+
+export interface TaskSplitInfo {
+  /** Set on the split task: when it was split. A split task is locked; its status follows its parts. */
+  splitAtUtc?: string;
+  /** Set on a part: the task it came from. */
+  source?: { id: string; title: string; status: TaskStatus };
+  parts: TaskSplitPart[];
+  completedParts: number;
 }
 
 /**

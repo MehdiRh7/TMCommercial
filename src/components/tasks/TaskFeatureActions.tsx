@@ -1,19 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Archive, BookmarkPlus, ListPlus, Send } from 'lucide-react';
-import type { Task, User, WorkTeam } from '../../types';
+import { Archive, BookmarkPlus, ListPlus, Send, Split } from 'lucide-react';
+import type { Task, User } from '../../types';
 import { AdminDialog, Field, inputClass, Notice, PrimaryButton, SecondaryButton } from '../admin/AdminUi';
 import { appConfirm } from '../../utils/appDialog';
 import { showToast } from '../../utils/toast';
 import { userErrorMessage } from '../../utils/errorMessages';
 import { toPersianDigits } from '../../utils/helpers';
 import { can } from '../../utils/permissions';
-import { fetchAllUsersPB } from '../../services/dataService';
-import { fetchAssignableTeams, getAssignmentLimit, getAssignablePosts, type AssignmentLimit, type AssignablePosts } from '../../services/nexusApi';
 import { useFeature, FEATURE } from '../../services/editionApi';
 import { addSubTasksInBulk, archiveTask, handOffTask, saveTaskAsTemplate, setTaskCustomStatus, TASK_FEATURE_PERMISSIONS } from '../../services/taskFeaturesApi';
 import { refreshTemplates, useCustomStatuses } from './taskLookups';
+import { useAssignableUsers } from './useAssignableUsers';
+import { TaskSplitDialog } from './TaskSplitDialog';
 
-type DialogKind = 'template' | 'handoff' | 'subtasks' | null;
+type DialogKind = 'template' | 'handoff' | 'split' | 'subtasks' | null;
 
 /**
  * The task detail's Track 1 actions: archive (CAT-210), save as template (CAT-254), hand off to a person
@@ -79,6 +79,10 @@ export const TaskFeatureActions: React.FC<{
   if (handoffOn && canEdit && (isManager || isResponsible) && !finished) {
     buttons.push(<button key="handoff" type="button" className={btn} onClick={() => setDialog('handoff')}><Send className="w-3.5 h-3.5" />تحویل به دیگری</button>);
   }
+  if (handoffOn && can(currentUser, TASK_FEATURE_PERMISSIONS.create) && (isManager || isResponsible) && !finished
+      && !task.isProject && !task.isRecurring && !task.split?.splitAtUtc) {
+    buttons.push(<button key="split" type="button" className={btn} onClick={() => setDialog('split')}><Split className="w-3.5 h-3.5" />تقسیم به چند فعالیت</button>);
+  }
   if (subtasksOn && canEdit && isManager && task.isProject) {
     buttons.push(<button key="subtasks" type="button" className={btn} onClick={() => setDialog('subtasks')}><ListPlus className="w-3.5 h-3.5" />افزودن چند زیرکار</button>);
   }
@@ -88,13 +92,15 @@ export const TaskFeatureActions: React.FC<{
   if (archiveOn && canEdit && isManager) {
     buttons.push(<button key="archive" type="button" className={btn} onClick={archive}><Archive className="w-3.5 h-3.5" />بایگانی</button>);
   }
-  if (buttons.length === 0) return null;
+  // A split task is locked: its parts are where the work goes on.
+  if (task.split?.splitAtUtc || buttons.length === 0) return null;
 
   return (
     <>
       <div className="flex flex-wrap gap-2" aria-label="کارهای بیشتر روی فعالیت">{buttons}</div>
       {dialog === 'template' && <SaveTemplateDialog task={task} onClose={() => setDialog(null)} />}
       {dialog === 'handoff' && <HandoffDialog task={task} currentUser={currentUser} onClose={() => setDialog(null)} />}
+      {dialog === 'split' && <TaskSplitDialog task={task} currentUser={currentUser} onClose={() => setDialog(null)} />}
       {dialog === 'subtasks' && <BulkSubtasksDialog task={task} onClose={() => setDialog(null)} />}
     </>
   );
@@ -134,40 +140,12 @@ const SaveTemplateDialog: React.FC<{ task: Task; onClose: () => void }> = ({ tas
 };
 
 const HandoffDialog: React.FC<{ task: Task; currentUser: User; onClose: () => void }> = ({ task, currentUser, onClose }) => {
-  const [users, setUsers] = useState<User[]>([]);
-  const [teams, setTeams] = useState<WorkTeam[]>([]);
+  const { people: sortedUsers, teams, postOf } = useAssignableUsers(currentUser);
   const [toUserId, setToUserId] = useState('');
   const [toGroupId, setToGroupId] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-
-  // Whom the person may give work to - the same limits as the task form: the posts they may refer to where tasks go
-  // to posts, otherwise the people at their own level or below. Until known, nobody is offered.
-  const [limit, setLimit] = useState<AssignmentLimit | null>(null);
-  const [posts, setPosts] = useState<AssignablePosts | null>(null);
-  const [limitsKnown, setLimitsKnown] = useState(false);
-  useEffect(() => {
-    fetchAllUsersPB().then((list) => setUsers(list.filter((u) => u.id !== currentUser.id))).catch(() => setUsers([]));
-    fetchAssignableTeams().then(setTeams).catch(() => setTeams([]));
-    Promise.all([getAssignmentLimit().catch(() => null), getAssignablePosts().catch(() => null)])
-      .then(([l, p]) => { setLimit(l); setPosts(p); })
-      .finally(() => setLimitsKnown(true));
-  }, [currentUser.id]);
-
-  const postOf = useMemo(() => {
-    const map = new Map<string, string>();
-    if (posts?.enabled) for (const p of posts.posts) if (p.holderUserId && !p.blocked) map.set(p.holderUserId, p.title);
-    return map;
-  }, [posts]);
-  const allowedUsers = useMemo(() => {
-    if (!limitsKnown) return [];
-    if (posts?.enabled) return users.filter((u) => postOf.has(u.id));
-    const blocked = new Set(limit?.blockedUserIds || []);
-    const allowed = limit?.allowedUserIds ? new Set(limit.allowedUserIds) : null;
-    return users.filter((u) => !blocked.has(u.id) && (!allowed || allowed.has(u.id)));
-  }, [users, limit, posts, postOf, limitsKnown]);
-  const sortedUsers = useMemo(() => [...allowedUsers].sort((a, b) => (a.name || a.username).localeCompare(b.name || b.username, 'fa')), [allowedUsers]);
 
   const save = async () => {
     if (!toUserId && !toGroupId) { setError('گیرندهٔ تحویل (فرد یا تیم) را مشخص کنید.'); return; }
