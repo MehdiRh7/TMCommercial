@@ -8,6 +8,17 @@ import { can } from '../utils/permissions';
 import { BulkActionBar } from './tasks/BulkActionBar';
 import { TaskStatusExtras } from './tasks/TaskStatusExtras';
 import { TASK_FEATURE_PERMISSIONS } from '../services/taskFeaturesApi';
+import { ListPagination, PAGE_SIZES } from './ListPagination';
+
+const PAGE_SIZE_KEY = 'nexus.taskList.pageSize';
+const readPageSize = (): number => {
+  try {
+    const saved = Number(window.localStorage.getItem(PAGE_SIZE_KEY));
+    return (PAGE_SIZES as readonly number[]).includes(saved) ? saved : 25;
+  } catch {
+    return 25;
+  }
+};
 
 interface TaskListViewProps {
   tasks: Task[];
@@ -22,13 +33,29 @@ const SYSTEM_TAGS = new Set(['تکرارشونده', 'تکرار', 'فعالیت
 const STATUS_DOT: Record<string, string> = { todo: 'bg-slate-400', in_progress: 'bg-blue-500', paused: 'bg-amber-500', completed: 'bg-emerald-500' };
 const PRIORITY_DOT: Record<string, string> = { high: 'bg-rose-500', medium: 'bg-amber-400', low: 'bg-emerald-500' };
 
-/** «بدون گروه‌بندی»: every task as one numbered row, newest change first. A row opens the task. */
+/** «بدون گروه‌بندی»: the tasks as numbered rows, newest change first, one page at a time. A row opens the task. */
 export const TaskListView: React.FC<TaskListViewProps> = ({ tasks, showDetails, onViewDetails, currentUser }) => {
   const bulkOn = useFeature(FEATURE.bulkActions);
   const rows = useMemo(
     () => [...tasks].sort((a, b) => getTaskLastModifiedTime(b) - getTaskLastModifiedTime(a)),
     [tasks],
   );
+  // Only the rows of the page shown are drawn: a long list does not slow the screen down.
+  const [pageSize, setPageSize] = useState(readPageSize);
+  const [page, setPage] = useState(1);
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const current = Math.min(page, pageCount);
+  const pageRows = useMemo(() => rows.slice((current - 1) * pageSize, current * pageSize), [rows, current, pageSize]);
+  const topRef = React.useRef<HTMLDivElement>(null);
+  const goTo = (next: number) => {
+    setPage(next);
+    topRef.current?.scrollIntoView({ block: 'nearest' });
+  };
+  const changeSize = (size: number) => {
+    setPageSize(size);
+    setPage(1);
+    try { window.localStorage.setItem(PAGE_SIZE_KEY, String(size)); } catch { /* it just is not remembered */ }
+  };
   const selectable = !!currentUser && can(currentUser, TASK_FEATURE_PERMISSIONS.edit);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   // A task that left the list (archived, filtered out) is no longer selected.
@@ -44,7 +71,9 @@ export const TaskListView: React.FC<TaskListViewProps> = ({ tasks, showDetails, 
     if (next.has(id)) next.delete(id); else next.add(id);
     return next;
   });
-  const allSelected = rows.length > 0 && selected.size === rows.length;
+  // «انتخاب همه» is the rows of this page; what was selected on other pages stays selected.
+  const allSelected = pageRows.length > 0 && pageRows.every((r) => selected.has(r.id));
+  const someSelected = pageRows.some((r) => selected.has(r.id));
 
   if (rows.length === 0) {
     return (
@@ -58,7 +87,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({ tasks, showDetails, 
   const td = 'px-4 py-3 align-middle';
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" ref={topRef}>
     {selectable && selected.size > 0 && bulkOn && (
       <BulkActionBar selectedIds={[...selected]} onDone={() => setSelected(new Set())} onClear={() => setSelected(new Set())} />
     )}
@@ -73,8 +102,12 @@ export const TaskListView: React.FC<TaskListViewProps> = ({ tasks, showDetails, 
                     type="checkbox"
                     aria-label="انتخاب همه"
                     checked={allSelected}
-                    ref={(el) => { if (el) el.indeterminate = selected.size > 0 && !allSelected; }}
-                    onChange={() => setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)))}
+                    ref={(el) => { if (el) el.indeterminate = someSelected && !allSelected; }}
+                    onChange={() => setSelected((prev) => {
+                      const next = new Set(prev);
+                      for (const r of pageRows) { if (allSelected) next.delete(r.id); else next.add(r.id); }
+                      return next;
+                    })}
                     className="cursor-pointer"
                   />
                 </th>
@@ -90,7 +123,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({ tasks, showDetails, 
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-            {rows.map((task, index) => {
+            {pageRows.map((task, index) => {
               const status = STATUSES[task.status];
               const priority = PRIORITIES[task.priority] || PRIORITIES.medium;
               const overdue = isOverdue(task.dueDate, task.status);
@@ -112,7 +145,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({ tasks, showDetails, 
                       />
                     </td>
                   )}
-                  <td className={`${td} text-slate-400 font-bold tabular-nums`}>{toPersianDigits(index + 1)}</td>
+                  <td className={`${td} text-slate-400 font-bold tabular-nums`}>{toPersianDigits((current - 1) * pageSize + index + 1)}</td>
                   <td className={`${td} min-w-[220px]`}>
                     <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
                       {task.isProject && <FolderKanban className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
@@ -172,6 +205,7 @@ export const TaskListView: React.FC<TaskListViewProps> = ({ tasks, showDetails, 
         </table>
       </div>
     </div>
+    <ListPagination total={rows.length} page={current} pageSize={pageSize} onPage={goTo} onPageSize={changeSize} />
     </div>
   );
 };
