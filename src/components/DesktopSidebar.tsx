@@ -8,6 +8,8 @@ import { AppColorPalette, User as UserType } from '../types';
 import { useBranding } from '../utils/branding';
 import { BRAND_IFA } from '../config/brand';
 import { ActiveTab } from './SandwichBar';
+import { PREVIEW_ENABLED, PREVIEW_HIGHLIGHT } from '../preview/previewConfig';
+import { PREVIEW_NAV } from '../preview/previewNav';
 
 interface DesktopSidebarProps {
   activeTab: ActiveTab;
@@ -156,6 +158,15 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         <nav className="flex-1 overflow-y-auto px-3 pb-3 space-y-0.5">
           <p className="px-3 pt-1 pb-2 text-[11px] font-bold text-slate-400 dark:text-slate-500">فضای کاری</p>
           {work.map(item)}
+
+          {PREVIEW_ENABLED && (
+            <>
+              <p className="px-3 pt-4 pb-2 text-[11px] font-bold text-orange-600 dark:text-orange-400">پیش‌نمایش · قابلیت‌های جدید</p>
+              <div className={PREVIEW_HIGHLIGHT ? 'space-y-0.5 rounded-2xl border-2 border-dashed border-orange-400 bg-orange-50/60 p-1.5 dark:border-orange-500/70 dark:bg-orange-950/20' : 'space-y-0.5'}>
+                {PREVIEW_NAV.map((n) => item({ tab: n.tab, label: n.label, icon: n.icon }))}
+              </div>
+            </>
+          )}
 
           <p className="px-3 pt-4 pb-2 text-[11px] font-bold text-slate-400 dark:text-slate-500">حساب</p>
           {item({ tab: 'settings', label: 'تنظیمات و پروفایل', icon: Settings })}

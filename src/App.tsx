@@ -27,6 +27,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 const JalaliCalendarView = lazy(() => import('./components/JalaliCalendarView').then(m => ({ default: m.JalaliCalendarView })));
 const OverdueTasksView = lazy(() => import('./components/OverdueTasksView').then(m => ({ default: m.OverdueTasksView })));
 const ReportsPage = lazy(() => import('./components/reports/ReportsPage').then(m => ({ default: m.ReportsPage })));
+const PreviewPage = lazy(() => import('./preview/PreviewPages').then(m => ({ default: m.PreviewPage })));
 const UnplacedPeopleView = lazy(() => import('./components/UnplacedPeopleView').then(m => ({ default: m.UnplacedPeopleView })));
 const SubstitutionInboxView = lazy(() => import('./components/SubstitutionInboxView').then(m => ({ default: m.SubstitutionInboxView })));
 const TeamChatView = lazy(() => import('./components/TeamChatView').then(m => ({ default: m.TeamChatView })));
@@ -98,6 +99,8 @@ import { showToast } from './utils/toast';
 import { useBranding } from './utils/branding';
 import { CommandPalette } from './components/palette/CommandPalette';
 import { loadSchedulingDays } from './services/workCalendarApi';
+import { PREVIEW_ENABLED, PREVIEW_PAGE_TITLES, isPreviewTab } from './preview/previewConfig';
+import { PreviewBranchBar } from './preview/PreviewMark';
 
 const PAGE_TITLES: Record<string, string> = {
   kanban: 'بورد کانبان',
@@ -109,6 +112,7 @@ const PAGE_TITLES: Record<string, string> = {
   substitution: 'کارتابل جانشینی',
   unplaced: 'کارتابل افراد بدون پست',
   settings: 'تنظیمات و پروفایل',
+  ...PREVIEW_PAGE_TITLES,
 };
 
 // The welcome dashboard of the commercial look (config/brand.ts), or the original one.
@@ -1743,6 +1747,13 @@ export default function App() {
               </Suspense>
             )}
 
+            {/* PREVIEW: demo pages with sample data (src/preview) */}
+            {PREVIEW_ENABLED && isPreviewTab(activeTab) && (
+              <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
+                <PreviewPage tab={activeTab} />
+              </Suspense>
+            )}
+
             {/* Task reports (only where the backend offers them) */}
             {activeTab === 'reports' && canOpenSection('reports') && (
               <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
@@ -1886,6 +1897,8 @@ export default function App() {
             registeredUsers={allUsers}
           />
         )}
+
+        {currentUser && <PreviewBranchBar />}
 
         {currentUser && (
           <CommandPalette

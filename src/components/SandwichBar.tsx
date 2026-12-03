@@ -4,7 +4,8 @@ import { toPersianDigits } from '../utils/helpers';
 import { AppColorPalette } from '../types';
 import { COLOR_PALETTES } from '../utils/theme';
 
-export type ActiveTab = 'kanban' | 'calendar' | 'overdue' | 'chat' | 'notes' | 'reports' | 'substitution' | 'unplaced' | 'settings'
+import type { PreviewTab } from '../preview/previewConfig';
+export type ActiveTab = PreviewTab | 'kanban' | 'calendar' | 'overdue' | 'chat' | 'notes' | 'reports' | 'substitution' | 'unplaced' | 'settings'
   // New pages (docs/UI-WORKSTREAMS.md): archive - Track 1; timesheets (workload) - Track 2.
   | 'archive' | 'timesheets'
   // The Approval Center (Workflow).
