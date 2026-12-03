@@ -6,7 +6,7 @@ export const PREVIEW_HIGHLIGHT = true;
 /** The git branch this preview is built from (shown in the bar at the bottom of the page). */
 export const PREVIEW_BRANCH = 'claude/pensive-edison-g9qnml';
 
-export type PreviewTab = 'pv_dashboard' | 'pv_audit' | 'pv_escalation' | 'pv_gantt';
+export type PreviewTab = 'pv_dashboard' | 'pv_audit' | 'pv_escalation' | 'pv_gantt' | 'pv_okr' | 'pv_performance';
 
 export const isPreviewTab = (tab: string): tab is PreviewTab => tab.startsWith('pv_');
 
@@ -15,4 +15,6 @@ export const PREVIEW_PAGE_TITLES: Record<PreviewTab, string> = {
   pv_audit: 'رد پای تغییرات',
   pv_escalation: 'قوانین ارتقای خودکار',
   pv_gantt: 'نمای زمانی (Gantt)',
+  pv_okr: 'اهداف و نتایج کلیدی (OKR)',
+  pv_performance: 'گزارش عملکرد',
 };

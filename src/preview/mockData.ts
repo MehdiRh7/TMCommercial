@@ -74,3 +74,35 @@ export const GANTT: GanttTask[] = [
   { id: 'i', group: 'آزمون', name: 'آموزش کاربران', owner: 'علی رضایی', start: 31, dur: 4, deps: ['f'] },
   { id: 'j', group: 'تحویل', name: 'استقرار نهایی', owner: 'حمید صالحی', start: 35, dur: 3, deps: ['h', 'i'] },
 ];
+
+export type KeyResult = { text: string; from: number; to: number; now: number; unit: string; tasks: number; done: number };
+export type Objective = { id: number; title: string; owner: string; unit: string; krs: KeyResult[] };
+export const OKRS: Objective[] = [
+  { id: 1, title: 'افزایش رضایت مشتریان در سال ۱۴۰۵', owner: 'مدیر بازرگانی', unit: 'بازرگانی', krs: [
+    { text: 'کاهش میانگین زمان پاسخ‌گویی', from: 48, to: 12, now: 22, unit: 'ساعت', tasks: 14, done: 9 },
+    { text: 'رسیدن امتیاز رضایت به ۴.۵', from: 3.6, to: 4.5, now: 4.1, unit: 'از ۵', tasks: 8, done: 5 },
+    { text: 'راه‌اندازی پورتال پیگیری سفارش', from: 0, to: 100, now: 55, unit: '٪', tasks: 20, done: 11 } ] },
+  { id: 2, title: 'دیجیتال‌سازی فرایندهای مالی', owner: 'مدیر مالی', unit: 'مالی و بودجه', krs: [
+    { text: 'حذف کامل فرم‌های کاغذی تأیید هزینه', from: 0, to: 100, now: 80, unit: '٪', tasks: 12, done: 10 },
+    { text: 'کاهش زمان بستن حساب ماهانه', from: 9, to: 4, now: 7, unit: 'روز', tasks: 9, done: 3 } ] },
+  { id: 3, title: 'ارتقای مهارت و ماندگاری نیروی انسانی', owner: 'مدیر منابع انسانی', unit: 'منابع انسانی', krs: [
+    { text: 'برگزاری دوره‌های آموزشی', from: 0, to: 24, now: 15, unit: 'دوره', tasks: 24, done: 15 },
+    { text: 'کاهش ترک خدمت داوطلبانه', from: 14, to: 8, now: 11, unit: '٪', tasks: 6, done: 2 } ] },
+];
+
+export const PEOPLE_PERF = [
+  { name: 'سارا محمدی', unit: 'فناوری اطلاعات', done: 41, onTime: 96, avgDays: 2.1, returned: 4, load: 82 },
+  { name: 'علی رضایی', unit: 'فناوری اطلاعات', done: 36, onTime: 92, avgDays: 2.8, returned: 6, load: 90 },
+  { name: 'مهدی کریمی', unit: 'مالی و بودجه', done: 29, onTime: 83, avgDays: 3.9, returned: 12, load: 95 },
+  { name: 'نگار احمدی', unit: 'منابع انسانی', done: 33, onTime: 89, avgDays: 3.1, returned: 8, load: 70 },
+  { name: 'حمید صالحی', unit: 'بازرگانی', done: 24, onTime: 71, avgDays: 5.2, returned: 18, load: 98 },
+  { name: 'رضا نوری', unit: 'تولید', done: 27, onTime: 78, avgDays: 4.4, returned: 15, load: 86 },
+];
+export const UNITS_PERF = [
+  { name: 'فناوری اطلاعات', done: 120, onTime: 91, avgDays: 2.6, returned: 5 },
+  { name: 'مالی و بودجه', done: 88, onTime: 84, avgDays: 3.6, returned: 10 },
+  { name: 'منابع انسانی', done: 74, onTime: 88, avgDays: 3.2, returned: 8 },
+  { name: 'بازرگانی', done: 96, onTime: 72, avgDays: 5.0, returned: 17 },
+  { name: 'حقوقی', done: 41, onTime: 95, avgDays: 2.9, returned: 3 },
+  { name: 'تولید', done: 133, onTime: 79, avgDays: 4.3, returned: 14 },
+];
