@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Kanban, Calendar, AlertCircle, Settings, LogOut, MessageSquare, FileText, PanelRightClose, Plus, BarChart3, UserCog,
-  UserX, Archive, ClipboardCheck, Users, LayoutDashboard, GanttChartSquare, History,
+  UserX, Archive, ClipboardCheck, Users, LayoutDashboard, GanttChartSquare, History, Gauge,
 } from 'lucide-react';
 import { toPersianDigits } from '../utils/helpers';
 import { AppColorPalette, User as UserType } from '../types';
@@ -71,6 +71,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     { tab: 'overdue', label: 'موعد گذشته', icon: AlertCircle, badge: overdueCount, alert: true },
     { tab: 'dashboard', label: 'داشبورد اجرایی', icon: LayoutDashboard },
     { tab: 'gantt', label: 'نمای زمانی', icon: GanttChartSquare },
+    { tab: 'capacity', label: 'ظرفیت زیرمجموعه‌ها', icon: Gauge },
     { tab: 'reports', label: 'گزارشات', icon: BarChart3 },
     { tab: 'audit', label: 'رد پای تغییرات', icon: History },
     { tab: 'timesheets', label: 'بار کاری', icon: Users },

@@ -69,3 +69,25 @@ export const listAuditFeed = (f: AuditFeedFilters) =>
       sort: f.newestFirst === false ? 'asc' : 'desc',
     },
   });
+
+// Team capacity (NexusCore Nexus.Integrations.TeamCapacity, GET /api/team-capacity; feature TeamCapacity).
+export interface TeamCapacityRow {
+  userId: string;
+  name: string;
+  positionTitle: string | null;
+  depth: number;
+  openTasks: number;
+  overdueTasks: number;
+  unestimatedTasks: number;
+  remainingMinutes: number;
+  capacityMinutes: number;
+  freeMinutes: number;
+  utilization: number | null;
+}
+export interface TeamCapacity { weeks: number; weeklyCapacityMinutes: number; people: TeamCapacityRow[] }
+
+export const getTeamCapacity = (opts: { includeIndirect: boolean; weeks: number }) =>
+  apiRequest<TeamCapacity>('GET', '/api/team-capacity', {
+    cache: 'no-store',
+    query: { includeIndirect: opts.includeIndirect, weeks: opts.weeks },
+  });

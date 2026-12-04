@@ -81,6 +81,7 @@ const TAB_PERMISSION: Partial<Record<ActiveTab, string>> = {
   // Manager insights: the dashboard and Gantt show what the person may see anyway.
   dashboard: PERMISSIONS.tasksView,
   gantt: PERMISSIONS.tasksView,
+  capacity: PERMISSIONS.tasksView,
 };
 
 /** Whether a section (menu entry and page) is available to the user. Chat and settings always are. */
