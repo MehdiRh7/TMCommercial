@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive, BarChart3, Calendar, CalendarDays, ClipboardCheck, CornerDownLeft, FileText, Kanban, Keyboard, ListChecks, LockKeyhole,
-  MessageSquare, Plus, Search, Settings, Users, User as UserIcon, Workflow, AlertCircle,
+  MessageSquare, Plus, Search, Settings, Users, User as UserIcon, Workflow, AlertCircle, LayoutDashboard, GanttChartSquare, History,
 } from 'lucide-react';
 import type { Task } from '../../types';
 import type { ActiveTab } from '../SandwichBar';
@@ -106,7 +106,10 @@ export const CommandPalette: React.FC<{
       ...page('chat', 'گفتگوی تیمی', 'chat پیام گفتگو', MessageSquare),
       ...page('notes', 'یادداشت شخصی', 'notes یادداشت', FileText),
       ...page('overdue', 'موعد گذشته', 'overdue دیرکرد تاخیر', AlertCircle),
+      ...page('dashboard', 'داشبورد اجرایی', 'dashboard داشبورد مدیرعامل وضعیت کلی', LayoutDashboard),
+      ...page('gantt', 'نمای زمانی', 'gantt گانت زمان‌بندی وابستگی مسیر بحرانی', GanttChartSquare),
       ...page('reports', 'گزارشات', 'reports گزارش', BarChart3),
+      ...page('audit', 'رد پای تغییرات', 'audit ممیزی تغییرات تاریخچه رویداد', History),
       ...page('timesheets', 'بار کاری', 'workload بار کاری ظرفیت ساعت کار زمان', Users),
       ...page('approvals', 'کارتابل تأیید', 'approvals تایید بازبینی کارتابل', ClipboardCheck),
       ...page('archive', 'بایگانی', 'archive بایگانی', Archive),

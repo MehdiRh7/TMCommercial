@@ -27,7 +27,9 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 const JalaliCalendarView = lazy(() => import('./components/JalaliCalendarView').then(m => ({ default: m.JalaliCalendarView })));
 const OverdueTasksView = lazy(() => import('./components/OverdueTasksView').then(m => ({ default: m.OverdueTasksView })));
 const ReportsPage = lazy(() => import('./components/reports/ReportsPage').then(m => ({ default: m.ReportsPage })));
-const PreviewPage = lazy(() => import('./preview/PreviewPages').then(m => ({ default: m.PreviewPage })));
+const ExecutiveDashboardView = lazy(() => import('./components/insights/ExecutiveDashboardView').then(m => ({ default: m.ExecutiveDashboardView })));
+const GanttView = lazy(() => import('./components/insights/GanttView').then(m => ({ default: m.GanttView })));
+const AuditTrailView = lazy(() => import('./components/insights/AuditTrailView').then(m => ({ default: m.AuditTrailView })));
 const UnplacedPeopleView = lazy(() => import('./components/UnplacedPeopleView').then(m => ({ default: m.UnplacedPeopleView })));
 const SubstitutionInboxView = lazy(() => import('./components/SubstitutionInboxView').then(m => ({ default: m.SubstitutionInboxView })));
 const TeamChatView = lazy(() => import('./components/TeamChatView').then(m => ({ default: m.TeamChatView })));
@@ -99,8 +101,6 @@ import { showToast } from './utils/toast';
 import { useBranding } from './utils/branding';
 import { CommandPalette } from './components/palette/CommandPalette';
 import { loadSchedulingDays } from './services/workCalendarApi';
-import { PREVIEW_ENABLED, PREVIEW_PAGE_TITLES, isPreviewTab } from './preview/previewConfig';
-import { PreviewBranchBar } from './preview/PreviewMark';
 
 const PAGE_TITLES: Record<string, string> = {
   kanban: 'بورد کانبان',
@@ -112,7 +112,9 @@ const PAGE_TITLES: Record<string, string> = {
   substitution: 'کارتابل جانشینی',
   unplaced: 'کارتابل افراد بدون پست',
   settings: 'تنظیمات و پروفایل',
-  ...PREVIEW_PAGE_TITLES,
+  dashboard: 'داشبورد اجرایی',
+  gantt: 'نمای زمانی',
+  audit: 'رد پای تغییرات',
 };
 
 // The welcome dashboard of the commercial look (config/brand.ts), or the original one.
@@ -562,6 +564,9 @@ export default function App() {
       case 'timesheets': return featureOn(FEATURE.timesheets);
       case 'approvals': return anyFeatureOn(FEATURE.taskReview, FEATURE.timesheets);
       case 'archive': return featureOn(FEATURE.archive);
+      case 'dashboard': return featureOn(FEATURE.executiveDashboard);
+      case 'gantt': return featureOn(FEATURE.taskPlanning);
+      case 'audit': return featureOn(FEATURE.auditTrail);
       default: return true;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1747,10 +1752,20 @@ export default function App() {
               </Suspense>
             )}
 
-            {/* PREVIEW: demo pages with sample data (src/preview) */}
-            {PREVIEW_ENABLED && isPreviewTab(activeTab) && (
+            {/* Manager insights (commercial edition; each only where the server runs its feature) */}
+            {activeTab === 'dashboard' && canOpenSection('dashboard') && (
               <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
-                <PreviewPage tab={activeTab} />
+                <ExecutiveDashboardView refreshKey={reportRefreshKey} />
+              </Suspense>
+            )}
+            {activeTab === 'gantt' && canOpenSection('gantt') && (
+              <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
+                <GanttView tasks={visibleTasks} onOpenTask={handleOpenTaskDetail} refreshKey={reportRefreshKey} />
+              </Suspense>
+            )}
+            {activeTab === 'audit' && canOpenSection('audit') && (
+              <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
+                <AuditTrailView people={allUsers} />
               </Suspense>
             )}
 
@@ -1897,8 +1912,6 @@ export default function App() {
             registeredUsers={allUsers}
           />
         )}
-
-        {currentUser && <PreviewBranchBar />}
 
         {currentUser && (
           <CommandPalette

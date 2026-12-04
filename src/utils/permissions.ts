@@ -78,6 +78,9 @@ const TAB_PERMISSION: Partial<Record<ActiveTab, string>> = {
   reports: PERMISSIONS.tasksView,
   archive: PERMISSIONS.tasksView,
   approvals: PERMISSIONS.workflowView,
+  // Manager insights: the dashboard and Gantt show what the person may see anyway.
+  dashboard: PERMISSIONS.tasksView,
+  gantt: PERMISSIONS.tasksView,
 };
 
 /** Whether a section (menu entry and page) is available to the user. Chat and settings always are. */
@@ -97,6 +100,11 @@ export function canOpenTab(
   // «گزارشات»: a page of up to three reports (activities, meetings, users), open to whoever may read any.
   if (tab === 'reports') {
     return can(user, PERMISSIONS.tasksView) || can(user, PERMISSIONS.meetingsView) || !!user?.permissions?.includes(PERMISSIONS.usersView);
+  }
+
+  // «رد پای تغییرات»: whoever may read the audit log (the server checks it too).
+  if (tab === 'audit') {
+    return !!user?.permissions?.includes('audit_logs.view');
   }
 
   // «بار کاری»: time managers (time itself is logged from a task's detail panel).

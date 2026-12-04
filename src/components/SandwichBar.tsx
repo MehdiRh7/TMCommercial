@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { Kanban, Calendar, Plus, AlertCircle, Settings, MessageSquare, FileText, Layers, X, BarChart3, UserCog, UserX, Archive, ClipboardCheck, Users } from 'lucide-react';
+import { Kanban, Calendar, Plus, AlertCircle, Settings, MessageSquare, FileText, Layers, X, BarChart3, UserCog, UserX, Archive, ClipboardCheck, Users, LayoutDashboard, GanttChartSquare, History } from 'lucide-react';
 import { toPersianDigits } from '../utils/helpers';
 import { AppColorPalette } from '../types';
 import { COLOR_PALETTES } from '../utils/theme';
 
-import type { PreviewTab } from '../preview/previewConfig';
-export type ActiveTab = PreviewTab | 'kanban' | 'calendar' | 'overdue' | 'chat' | 'notes' | 'reports' | 'substitution' | 'unplaced' | 'settings'
+export type ActiveTab = 'kanban' | 'calendar' | 'overdue' | 'chat' | 'notes' | 'reports' | 'substitution' | 'unplaced' | 'settings'
   // New pages (docs/UI-WORKSTREAMS.md): archive - Track 1; timesheets (workload) - Track 2.
   | 'archive' | 'timesheets'
   // The Approval Center (Workflow).
-  | 'approvals';
+  | 'approvals'
+  // Manager insights (commercial edition): executive dashboard, Gantt view, audit trail.
+  | 'dashboard' | 'gantt' | 'audit';
 
 interface SandwichBarProps {
   activeTab: ActiveTab;
@@ -170,6 +171,66 @@ export const SandwichBar: React.FC<SandwichBarProps> = ({
                     <ClipboardCheck className="w-5.5 h-5.5" />
 
                     <span className="absolute right-full mr-2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white shadow-lg pointer-events-none">کارتابل تأیید</span>
+                  </button>
+                  )}
+                  {canOpenTab('dashboard') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsToolsMenuOpen(false);
+                      setActiveTab('dashboard');
+                    }}
+                    className={`relative w-11 h-11 rounded-full shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer ring-2 ring-white/20 animate-in fade-in slide-in-from-bottom-2 duration-100 ${
+                      activeTab === 'dashboard'
+                        ? 'bg-indigo-600 text-white ring-2 ring-indigo-400'
+                        : 'bg-slate-800 hover:bg-slate-700 text-sky-400'
+                    }`}
+                    title="داشبورد اجرایی"
+                    aria-label="داشبورد اجرایی"
+                  >
+                    <LayoutDashboard className="w-5.5 h-5.5" />
+
+                    <span className="absolute right-full mr-2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white shadow-lg pointer-events-none">داشبورد اجرایی</span>
+                  </button>
+                  )}
+                  {canOpenTab('gantt') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsToolsMenuOpen(false);
+                      setActiveTab('gantt');
+                    }}
+                    className={`relative w-11 h-11 rounded-full shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer ring-2 ring-white/20 animate-in fade-in slide-in-from-bottom-2 duration-100 ${
+                      activeTab === 'gantt'
+                        ? 'bg-indigo-600 text-white ring-2 ring-indigo-400'
+                        : 'bg-slate-800 hover:bg-slate-700 text-sky-400'
+                    }`}
+                    title="نمای زمانی"
+                    aria-label="نمای زمانی"
+                  >
+                    <GanttChartSquare className="w-5.5 h-5.5" />
+
+                    <span className="absolute right-full mr-2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white shadow-lg pointer-events-none">نمای زمانی</span>
+                  </button>
+                  )}
+                  {canOpenTab('audit') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsToolsMenuOpen(false);
+                      setActiveTab('audit');
+                    }}
+                    className={`relative w-11 h-11 rounded-full shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer ring-2 ring-white/20 animate-in fade-in slide-in-from-bottom-2 duration-100 ${
+                      activeTab === 'audit'
+                        ? 'bg-indigo-600 text-white ring-2 ring-indigo-400'
+                        : 'bg-slate-800 hover:bg-slate-700 text-sky-400'
+                    }`}
+                    title="رد پای تغییرات"
+                    aria-label="رد پای تغییرات"
+                  >
+                    <History className="w-5.5 h-5.5" />
+
+                    <span className="absolute right-full mr-2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white shadow-lg pointer-events-none">رد پای تغییرات</span>
                   </button>
                   )}
                   {canOpenTab('archive') && (

@@ -12,6 +12,7 @@ export const FEATURE = {
   taskTemplates: 'TaskTemplates', taskImport: 'TaskImport', taskPlanning: 'TaskPlanning', bulkActions: 'BulkActions',
   workTypes: 'WorkTypes', handoff: 'Handoff', archive: 'Archive',
   automation: 'Automation', sla: 'Sla', webhooks: 'Webhooks', membership: 'Membership', reportSubscriptions: 'ReportSubscriptions', retention: 'Retention',
+  executiveDashboard: 'ExecutiveDashboard', auditTrail: 'AuditTrail',
 } as const;
 
 let features: ReadonlySet<string> = new Set();

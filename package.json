@@ -16,7 +16,7 @@
     "lint": "tsc --noEmit && node scripts/security-headers.mjs check",
     "headers:sync": "node scripts/security-headers.mjs sync",
     "headers:check": "node scripts/security-headers.mjs check",
-    "test": "node --import tsx --test scripts/security.test.ts"
+    "test": "node --import tsx --test scripts/security.test.ts scripts/insights.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.3.0",
