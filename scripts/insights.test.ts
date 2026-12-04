@@ -61,3 +61,24 @@ test('a task spans from its project start (else creation) to its due date, at le
   assert.equal(finished.end, day('2031-03-05'));
   assert.equal(finished.done, true);
 });
+
+import { canOpenTab } from '../src/utils/permissions';
+
+const userWith = (...permissions: string[]) => ({ id: 'u', permissions } as never);
+
+test('management views need their own permission, not only Tasks.View', () => {
+  for (const [tab, permission] of [['dashboard', 'Insights.ViewDashboard'], ['capacity', 'TeamCapacity.View'], ['performance', 'TeamPerformance.View'], ['attention', 'TeamAttention.View']] as const) {
+    assert.equal(canOpenTab(userWith('Tasks.View'), tab), false, `${tab} without its permission`);
+    assert.equal(canOpenTab(userWith(permission), tab), false, `${tab} without Tasks.View`);
+    assert.equal(canOpenTab(userWith('Tasks.View', permission), tab), true, `${tab} with both`);
+    // While the permissions are unknown the menu stays closed (fail closed).
+    assert.equal(canOpenTab({ id: 'u' } as never, tab), false, `${tab} with unknown permissions`);
+  }
+});
+
+test('the shared views stay open to anyone with Tasks.View', () => {
+  for (const tab of ['gantt', 'okr', 'pool', 'extensions'] as const) {
+    assert.equal(canOpenTab(userWith('Tasks.View'), tab), true, tab);
+    assert.equal(canOpenTab(userWith('Notes.Manage'), tab), false, tab);
+  }
+});

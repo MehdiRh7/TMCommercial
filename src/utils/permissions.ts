@@ -70,6 +70,14 @@ export function isTaskAdmin(user: User | null | undefined): boolean {
   return !!user.permissions?.includes(PERMISSIONS.tasksManageAll);
 }
 
+/** The management views and the permission each needs (besides Tasks.View). */
+const MANAGEMENT_TAB_PERMISSION: Partial<Record<ActiveTab, string>> = {
+  dashboard: 'Insights.ViewDashboard',
+  capacity: 'TeamCapacity.View',
+  performance: 'TeamPerformance.View',
+  attention: 'TeamAttention.View',
+};
+
 const TAB_PERMISSION: Partial<Record<ActiveTab, string>> = {
   kanban: PERMISSIONS.tasksView,
   calendar: PERMISSIONS.tasksView,
@@ -79,13 +87,9 @@ const TAB_PERMISSION: Partial<Record<ActiveTab, string>> = {
   archive: PERMISSIONS.tasksView,
   approvals: PERMISSIONS.workflowView,
   // Manager insights: the dashboard and Gantt show what the person may see anyway.
-  dashboard: PERMISSIONS.tasksView,
   gantt: PERMISSIONS.tasksView,
-  capacity: PERMISSIONS.tasksView,
   extensions: PERMISSIONS.tasksView,
   pool: PERMISSIONS.tasksView,
-  performance: PERMISSIONS.tasksView,
-  attention: PERMISSIONS.tasksView,
   okr: PERMISSIONS.tasksView,
 };
 
@@ -106,6 +110,13 @@ export function canOpenTab(
   // «گزارشات»: a page of up to three reports (activities, meetings, users), open to whoever may read any.
   if (tab === 'reports') {
     return can(user, PERMISSIONS.tasksView) || can(user, PERMISSIONS.meetingsView) || !!user?.permissions?.includes(PERMISSIONS.usersView);
+  }
+
+  // Management views of the commercial edition: each has its own permission (the server checks it too). Unlike `can`,
+  // unknown permissions hide them - being an employee is not enough.
+  const own = MANAGEMENT_TAB_PERMISSION[tab];
+  if (own) {
+    return !!user?.permissions?.includes(own) && can(user, PERMISSIONS.tasksView);
   }
 
   // «رد پای تغییرات»: whoever may read the audit log (the server checks it too).
