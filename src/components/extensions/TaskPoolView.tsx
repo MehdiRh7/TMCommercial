@@ -100,10 +100,11 @@ export const TaskPoolView: React.FC<{ currentUserId: string; onChanged?: () => v
               <span className="text-xs text-slate-500">مهلت {faDay(t.dueDate)} · گذاشته توسط {t.postedByName || '—'}</span>
             </div>
             {t.description && <p className="line-clamp-2 text-slate-600 dark:text-slate-300">{t.description}</p>}
+            {t.claimedByUserId === currentUserId && t.claimerStillResponsible === false && <p className="text-xs font-medium text-amber-700 dark:text-amber-300">مسئول این فعالیت دیگر شما نیستید؛ سازنده آن را به شخص دیگری داده است.</p>}
             {t.claimedByName && <p className="text-xs text-emerald-700 dark:text-emerald-300">برداشته‌شده توسط {t.claimedByName}</p>}
             <div className="flex gap-2">
               {!t.claimedByUserId && <PrimaryButton type="button" disabled={busy === t.taskId} onClick={() => claim(t)}>برمی‌دارم</PrimaryButton>}
-              {t.claimedByUserId === currentUserId && <SecondaryButton type="button" disabled={busy === t.taskId} onClick={() => run(t.taskId, async () => { await releasePoolTask(t.taskId); showToast('فعالیت به استخر برگشت.', 'ok'); })}>برگرداندن به استخر</SecondaryButton>}
+              {t.claimedByUserId === currentUserId && <SecondaryButton type="button" disabled={busy === t.taskId} onClick={() => run(t.taskId, async () => { await releasePoolTask(t.taskId); showToast(t.claimerStillResponsible === false ? 'از فهرست شما حذف شد.' : 'فعالیت به استخر برگشت.', 'ok'); })}>{t.claimerStillResponsible === false ? 'حذف از فهرست من' : 'برگرداندن به استخر'}</SecondaryButton>}
               {!t.claimedByUserId && t.postedByUserId === currentUserId && <SecondaryButton type="button" disabled={busy === t.taskId} onClick={() => run(t.taskId, async () => { await withdrawFromPool(t.taskId); showToast('از استخر برداشته شد.', 'ok'); })}>پس‌گرفتن از استخر</SecondaryButton>}
             </div>
           </div>

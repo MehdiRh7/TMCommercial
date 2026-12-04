@@ -17,6 +17,7 @@ export interface PoolTask {
   claimedByUserId: string | null;
   claimedByName: string | null;
   claimedAtUtc: string | null;
+  claimerStillResponsible?: boolean;
 }
 
 export interface ClaimResult { task: PoolTask; overCapacity: boolean; freeMinutesBefore: number }
