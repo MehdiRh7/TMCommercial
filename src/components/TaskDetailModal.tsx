@@ -7,6 +7,7 @@ import { TaskVisualHistory } from './TaskVisualHistory';
 import { TaskSplitPanel } from './tasks/TaskSplitPanel';
 import { TaskReviewBox } from './approvals/TaskReviewBox';
 import { TaskExtensionBox } from './extensions/TaskExtensionBox';
+import { PostToPoolButton } from './extensions/PostToPoolButton';
 import { TaskExtrasPanel } from './tasks/TaskExtrasPanel';
 import { TaskPlanningPanel } from './tasks/TaskPlanningPanel';
 import { Task, TaskComment, TaskLog, TaskStatus, User, STATUSES, PRIORITIES, Attachment, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_LABEL } from '../types';
@@ -114,6 +115,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
   const planningOn = useFeature(FEATURE.taskPlanning);
   const timesheetsOn = useFeature(FEATURE.timesheets);
   const extensionsOn = useFeature(FEATURE.deadlineExtensions);
+  const poolOn = useFeature(FEATURE.taskPool);
   if (!isOpen || !task) return null;
 
   const [commentsList, setCommentsList] = useState<TaskComment[]>(
@@ -728,6 +730,9 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           )}
 
           <TaskSplitPanel task={task} refreshKey={refreshKey} onOpenTask={onOpenTask} canApprove={isTaskOwner || (can(currentUser, 'Tasks.Split') && (isOwnerOrTaskAdmin || isAssignee))} />
+
+          {/* Task pool (commercial edition): the creator of a task nobody holds puts it up for anyone */}
+          {poolOn && isTaskCreator && !isSplit && task.status !== 'completed' && !(task.responsibleUserIds?.length || task.assignedUserId) && <PostToPoolButton taskId={task.id} />}
 
           {/* More time (commercial edition): the responsible asks, the creator decides */}
           {extensionsOn && currentUser && (
