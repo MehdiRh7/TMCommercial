@@ -106,3 +106,30 @@ export const UNITS_PERF = [
   { name: 'حقوقی', done: 41, onTime: 95, avgDays: 2.9, returned: 3 },
   { name: 'تولید', done: 133, onTime: 79, avgDays: 4.3, returned: 14 },
 ];
+
+export type ExtReq = { id: number; task: string; by: string; creator: string; oldDue: Date; newDue: Date; reason: string; at: Date; status: 'pending' | 'approved' | 'rejected'; note?: string };
+export const EXT_REQS: ExtReq[] = [
+  { id: 1, task: 'تهیه گزارش بودجه سه‌ماههٔ چهارم', by: 'سارا محمدی', creator: 'مدیر مالی', oldDue: daysAgo(-2), newDue: daysAgo(-7), reason: 'منتظر دریافت اطلاعات هزینه از واحد تولید هستم؛ تا امروز ارسال نشده.', at: daysAgo(0.3), status: 'pending' },
+  { id: 2, task: 'بازبینی قرارداد پیمانکار', by: 'سارا محمدی', creator: 'مدیر حقوقی', oldDue: daysAgo(-1), newDue: daysAgo(-4), reason: 'پیمانکار پیش‌نویس اصلاحی را دیر فرستاد.', at: daysAgo(1.1), status: 'pending' },
+  { id: 3, task: 'آموزش کاربران سامانهٔ انبار', by: 'علی رضایی', creator: 'سارا محمدی', oldDue: daysAgo(3), newDue: daysAgo(-2), reason: 'سالن آموزش تا هفتهٔ آینده رزرو است.', at: daysAgo(4), status: 'approved', note: 'مشکلی نیست، هماهنگ شد.' },
+  { id: 4, task: 'مستندسازی فرایند خرید', by: 'مهدی کریمی', creator: 'علی رضایی', oldDue: daysAgo(6), newDue: daysAgo(-10), reason: 'حجم کار جاری زیاد است.', at: daysAgo(7), status: 'rejected', note: 'مهلت به خاطر ممیزی قابل تمدید نیست.' },
+];
+
+export type PoolTask = { id: number; title: string; type: string; priority: 'بالا' | 'متوسط' | 'پایین'; hours: number; due: Date; unit: string; by: string; note: string };
+export const POOL: PoolTask[] = [
+  { id: 1, title: 'بررسی و پاسخ به شکایات مشتریان هفتهٔ جاری', type: 'پشتیبانی', priority: 'بالا', hours: 6, due: daysAgo(-3), unit: 'بازرگانی', by: 'مدیر بازرگانی', note: 'هر کدام از کارشناسان که ظرفیت دارد بردارد.' },
+  { id: 2, title: 'تطبیق صورت‌حساب‌های بانکی آذر', type: 'مالی', priority: 'متوسط', hours: 10, due: daysAgo(-8), unit: 'مالی و بودجه', by: 'مدیر مالی', note: '' },
+  { id: 3, title: 'به‌روزرسانی مستندات راهنمای کاربر', type: 'مستندسازی', priority: 'پایین', hours: 8, due: daysAgo(-14), unit: 'فناوری اطلاعات', by: 'علی رضایی', note: 'مناسب زمان‌های بی‌کاری.' },
+  { id: 4, title: 'مصاحبهٔ اولیه با سه متقاضی استخدام', type: 'منابع انسانی', priority: 'متوسط', hours: 4, due: daysAgo(-5), unit: 'منابع انسانی', by: 'نگار احمدی', note: '' },
+  { id: 5, title: 'بررسی گزارش خطاهای شبکه', type: 'فنی', priority: 'بالا', hours: 3, due: daysAgo(-1), unit: 'فناوری اطلاعات', by: 'علی رضایی', note: 'فوری؛ اولین نفر بردارد.' },
+];
+
+export type Subordinate = { name: string; post: string; open: number; remainingH: number; capacityH: number; level: 'مستقیم' | 'غیرمستقیم'; overdue: number };
+export const SUBORDINATES: Subordinate[] = [
+  { name: 'سارا محمدی', post: 'کارشناس ارشد فناوری', open: 7, remainingH: 22, capacityH: 40, level: 'مستقیم', overdue: 0 },
+  { name: 'علی رضایی', post: 'سرپرست شبکه', open: 11, remainingH: 38, capacityH: 40, level: 'مستقیم', overdue: 2 },
+  { name: 'مهدی کریمی', post: 'کارشناس زیرساخت', open: 4, remainingH: 12, capacityH: 40, level: 'مستقیم', overdue: 0 },
+  { name: 'نگار احمدی', post: 'طراح رابط کاربری', open: 9, remainingH: 31, capacityH: 32, level: 'غیرمستقیم', overdue: 1 },
+  { name: 'رضا نوری', post: 'کارشناس پشتیبانی', open: 13, remainingH: 47, capacityH: 40, level: 'غیرمستقیم', overdue: 4 },
+  { name: 'پریسا حسینی', post: 'کارشناس آزمون', open: 5, remainingH: 16, capacityH: 40, level: 'غیرمستقیم', overdue: 0 },
+];

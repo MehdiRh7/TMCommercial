@@ -4,6 +4,9 @@ import { ExecutiveDashboard } from './ExecutiveDashboard';
 import { AuditTrail } from './AuditTrail';
 import { EscalationRules } from './EscalationRules';
 import { GanttView } from './GanttView';
+import { ExtensionRequests } from './ExtensionRequests';
+import { TaskPool } from './TaskPool';
+import { TeamCapacity } from './TeamCapacity';
 import { OkrView } from './OkrView';
 import { PerformanceReport } from './PerformanceReport';
 
@@ -13,6 +16,9 @@ export const PreviewPage: React.FC<{ tab: PreviewTab }> = ({ tab }) => {
     case 'pv_audit': return <AuditTrail />;
     case 'pv_escalation': return <EscalationRules />;
     case 'pv_gantt': return <GanttView />;
+    case 'pv_extension': return <ExtensionRequests />;
+    case 'pv_pool': return <TaskPool />;
+    case 'pv_capacity': return <TeamCapacity />;
     case 'pv_okr': return <OkrView />;
     case 'pv_performance': return <PerformanceReport />;
   }
