@@ -29,6 +29,7 @@ const OverdueTasksView = lazy(() => import('./components/OverdueTasksView').then
 const ReportsPage = lazy(() => import('./components/reports/ReportsPage').then(m => ({ default: m.ReportsPage })));
 const ExecutiveDashboardView = lazy(() => import('./components/insights/ExecutiveDashboardView').then(m => ({ default: m.ExecutiveDashboardView })));
 const GanttView = lazy(() => import('./components/insights/GanttView').then(m => ({ default: m.GanttView })));
+const ExtensionsInboxView = lazy(() => import('./components/extensions/ExtensionsInboxView').then(m => ({ default: m.ExtensionsInboxView })));
 const TeamCapacityView = lazy(() => import('./components/insights/TeamCapacityView').then(m => ({ default: m.TeamCapacityView })));
 const AuditTrailView = lazy(() => import('./components/insights/AuditTrailView').then(m => ({ default: m.AuditTrailView })));
 const UnplacedPeopleView = lazy(() => import('./components/UnplacedPeopleView').then(m => ({ default: m.UnplacedPeopleView })));
@@ -117,6 +118,7 @@ const PAGE_TITLES: Record<string, string> = {
   gantt: 'نمای زمانی',
   audit: 'رد پای تغییرات',
   capacity: 'ظرفیت زیرمجموعه‌ها',
+  extensions: 'درخواست‌های مهلت',
 };
 
 // The welcome dashboard of the commercial look (config/brand.ts), or the original one.
@@ -570,6 +572,7 @@ export default function App() {
       case 'gantt': return featureOn(FEATURE.taskPlanning);
       case 'audit': return featureOn(FEATURE.auditTrail);
       case 'capacity': return featureOn(FEATURE.teamCapacity);
+      case 'extensions': return featureOn(FEATURE.deadlineExtensions);
       default: return true;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1766,6 +1769,11 @@ export default function App() {
                 <GanttView tasks={visibleTasks} onOpenTask={handleOpenTaskDetail} refreshKey={reportRefreshKey} />
               </Suspense>
             )}
+            {activeTab === 'extensions' && canOpenSection('extensions') && currentUser && (
+              <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
+                <ExtensionsInboxView currentUserId={currentUser.id} onChanged={() => { void loadTasks(false); }} />
+              </Suspense>
+            )}
             {activeTab === 'capacity' && canOpenSection('capacity') && (
               <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
                 <TeamCapacityView refreshKey={reportRefreshKey} />
@@ -1949,6 +1957,7 @@ export default function App() {
             onConvertToTask={handleConvertToTask}
             refreshKey={detailRefreshKey}
             onOpenTask={handleOpenTaskById}
+            onTaskChanged={() => { void loadTasks(false); }}
           />
         )}
 

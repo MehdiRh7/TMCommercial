@@ -6,6 +6,7 @@ import { TaskFeatureActions } from './tasks/TaskFeatureActions';
 import { TaskVisualHistory } from './TaskVisualHistory';
 import { TaskSplitPanel } from './tasks/TaskSplitPanel';
 import { TaskReviewBox } from './approvals/TaskReviewBox';
+import { TaskExtensionBox } from './extensions/TaskExtensionBox';
 import { TaskExtrasPanel } from './tasks/TaskExtrasPanel';
 import { TaskPlanningPanel } from './tasks/TaskPlanningPanel';
 import { Task, TaskComment, TaskLog, TaskStatus, User, STATUSES, PRIORITIES, Attachment, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_LABEL } from '../types';
@@ -73,6 +74,8 @@ interface TaskDetailModalProps {
   refreshKey?: number;
   /** Opens another task in this panel (the parts of a split task, the task a part came from). */
   onOpenTask?: (taskId: string) => void;
+  /** The task may have changed through something done in the panel (the due date after an approved extension). */
+  onTaskChanged?: () => void;
 }
 
 
@@ -103,12 +106,14 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
   onFinalizeProject,
   onConvertToTask,
   refreshKey,
+  onTaskChanged,
   onOpenTask,
 }) => {
   const reviewOn = useFeature(FEATURE.taskReview);
   const workTypesOn = useFeature(FEATURE.workTypes);
   const planningOn = useFeature(FEATURE.taskPlanning);
   const timesheetsOn = useFeature(FEATURE.timesheets);
+  const extensionsOn = useFeature(FEATURE.deadlineExtensions);
   if (!isOpen || !task) return null;
 
   const [commentsList, setCommentsList] = useState<TaskComment[]>(
@@ -723,6 +728,11 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           )}
 
           <TaskSplitPanel task={task} refreshKey={refreshKey} onOpenTask={onOpenTask} canApprove={isTaskOwner || (can(currentUser, 'Tasks.Split') && (isOwnerOrTaskAdmin || isAssignee))} />
+
+          {/* More time (commercial edition): the responsible asks, the creator decides */}
+          {extensionsOn && currentUser && (
+            <TaskExtensionBox task={task} currentUserId={currentUser.id} canRequest={isAssignee && !isTaskCreator && !isSplit} refreshKey={refreshKey} onChanged={onTaskChanged} />
+          )}
 
           {/* Review through the approval chain (Workflow) */}
           {reviewOn && <TaskReviewBox task={task} canSubmit={!isSplit && can(currentUser, PERMISSIONS.tasksEdit) && (isOwnerOrTaskAdmin || (isAssignee && allowStatusUpdateForAssignee))} />}
