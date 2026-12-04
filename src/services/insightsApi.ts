@@ -91,3 +91,21 @@ export const getTeamCapacity = (opts: { includeIndirect: boolean; weeks: number 
     cache: 'no-store',
     query: { includeIndirect: opts.includeIndirect, weeks: opts.weeks },
   });
+
+// Team performance and the attention list (NexusCore Nexus.Integrations.TeamPerformance; features PerformanceReport, Escalation).
+export interface PerformanceRow {
+  userId: string; name: string; positionTitle: string | null; depth: number;
+  completed: number; onTime: number; late: number; averageDaysLate: number | null; onTimeRate: number | null;
+  returnedFromReview: number; openNow: number; overdueNow: number;
+}
+export interface TeamPerformance { from: string; to: string; days: number; people: PerformanceRow[] }
+
+export type AttentionReason = 'overdue' | 'idle' | 'review' | 'unstarted';
+export interface AttentionItem { taskId: string; title: string; personUserId: string | null; personName: string | null; dueDate: string; reason: AttentionReason; days: number; status: string }
+export interface TeamAttention { overdueDays: number; idleDays: number; reviewDays: number; items: AttentionItem[] }
+
+export const getTeamPerformance = (opts: { includeIndirect: boolean; days: number }) =>
+  apiRequest<TeamPerformance>('GET', '/api/team-performance', { cache: 'no-store', query: { ...opts } });
+
+export const getTeamAttention = (opts: { includeIndirect: boolean; overdueDays: number; idleDays: number; reviewDays: number }) =>
+  apiRequest<TeamAttention>('GET', '/api/team-attention', { cache: 'no-store', query: { ...opts } });

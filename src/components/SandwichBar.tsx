@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Kanban, Calendar, Plus, AlertCircle, Settings, MessageSquare, FileText, Layers, X, BarChart3, UserCog, UserX, Archive, ClipboardCheck, Users, LayoutDashboard, GanttChartSquare, History, Gauge, CalendarClock, Hand } from 'lucide-react';
+import { Kanban, Calendar, Plus, AlertCircle, Settings, MessageSquare, FileText, Layers, X, BarChart3, UserCog, UserX, Archive, ClipboardCheck, Users, LayoutDashboard, GanttChartSquare, History, Gauge, CalendarClock, Hand, TrendingUp, BellRing } from 'lucide-react';
 import { toPersianDigits } from '../utils/helpers';
 import { AppColorPalette } from '../types';
 import { COLOR_PALETTES } from '../utils/theme';
@@ -10,7 +10,7 @@ export type ActiveTab = 'kanban' | 'calendar' | 'overdue' | 'chat' | 'notes' | '
   // The Approval Center (Workflow).
   | 'approvals'
   // Manager insights (commercial edition): executive dashboard, Gantt view, audit trail.
-  | 'dashboard' | 'gantt' | 'audit' | 'capacity' | 'extensions' | 'pool';
+  | 'dashboard' | 'gantt' | 'audit' | 'capacity' | 'extensions' | 'pool' | 'performance' | 'attention';
 
 interface SandwichBarProps {
   activeTab: ActiveTab;
@@ -291,6 +291,46 @@ export const SandwichBar: React.FC<SandwichBarProps> = ({
                     <Hand className="w-5.5 h-5.5" />
 
                     <span className="absolute right-full mr-2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white shadow-lg pointer-events-none">استخر فعالیت‌ها</span>
+                  </button>
+                  )}
+                  {canOpenTab('attention') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsToolsMenuOpen(false);
+                      setActiveTab('attention');
+                    }}
+                    className={`relative w-11 h-11 rounded-full shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer ring-2 ring-white/20 animate-in fade-in slide-in-from-bottom-2 duration-100 ${
+                      activeTab === 'attention'
+                        ? 'bg-indigo-600 text-white ring-2 ring-indigo-400'
+                        : 'bg-slate-800 hover:bg-slate-700 text-sky-400'
+                    }`}
+                    title="نیازمند توجه"
+                    aria-label="نیازمند توجه"
+                  >
+                    <BellRing className="w-5.5 h-5.5" />
+
+                    <span className="absolute right-full mr-2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white shadow-lg pointer-events-none">نیازمند توجه</span>
+                  </button>
+                  )}
+                  {canOpenTab('performance') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsToolsMenuOpen(false);
+                      setActiveTab('performance');
+                    }}
+                    className={`relative w-11 h-11 rounded-full shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer ring-2 ring-white/20 animate-in fade-in slide-in-from-bottom-2 duration-100 ${
+                      activeTab === 'performance'
+                        ? 'bg-indigo-600 text-white ring-2 ring-indigo-400'
+                        : 'bg-slate-800 hover:bg-slate-700 text-sky-400'
+                    }`}
+                    title="گزارش عملکرد"
+                    aria-label="گزارش عملکرد"
+                  >
+                    <TrendingUp className="w-5.5 h-5.5" />
+
+                    <span className="absolute right-full mr-2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white shadow-lg pointer-events-none">گزارش عملکرد</span>
                   </button>
                   )}
                   {canOpenTab('archive') && (

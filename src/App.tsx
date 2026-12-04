@@ -29,6 +29,8 @@ const OverdueTasksView = lazy(() => import('./components/OverdueTasksView').then
 const ReportsPage = lazy(() => import('./components/reports/ReportsPage').then(m => ({ default: m.ReportsPage })));
 const ExecutiveDashboardView = lazy(() => import('./components/insights/ExecutiveDashboardView').then(m => ({ default: m.ExecutiveDashboardView })));
 const GanttView = lazy(() => import('./components/insights/GanttView').then(m => ({ default: m.GanttView })));
+const TeamPerformanceView = lazy(() => import('./components/insights/TeamPerformanceView').then(m => ({ default: m.TeamPerformanceView })));
+const TeamAttentionView = lazy(() => import('./components/insights/TeamAttentionView').then(m => ({ default: m.TeamAttentionView })));
 const TaskPoolView = lazy(() => import('./components/extensions/TaskPoolView').then(m => ({ default: m.TaskPoolView })));
 const ExtensionsInboxView = lazy(() => import('./components/extensions/ExtensionsInboxView').then(m => ({ default: m.ExtensionsInboxView })));
 const TeamCapacityView = lazy(() => import('./components/insights/TeamCapacityView').then(m => ({ default: m.TeamCapacityView })));
@@ -121,6 +123,8 @@ const PAGE_TITLES: Record<string, string> = {
   capacity: 'ظرفیت زیرمجموعه‌ها',
   extensions: 'درخواست‌های مهلت',
   pool: 'استخر فعالیت‌ها',
+  performance: 'گزارش عملکرد',
+  attention: 'نیازمند توجه',
 };
 
 // The welcome dashboard of the commercial look (config/brand.ts), or the original one.
@@ -576,6 +580,8 @@ export default function App() {
       case 'capacity': return featureOn(FEATURE.teamCapacity);
       case 'extensions': return featureOn(FEATURE.deadlineExtensions);
       case 'pool': return featureOn(FEATURE.taskPool);
+      case 'performance': return featureOn(FEATURE.performanceReport);
+      case 'attention': return featureOn(FEATURE.escalation);
       default: return true;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1775,6 +1781,16 @@ export default function App() {
             {activeTab === 'extensions' && canOpenSection('extensions') && currentUser && (
               <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
                 <ExtensionsInboxView currentUserId={currentUser.id} onChanged={() => { void loadTasks(false); }} />
+              </Suspense>
+            )}
+            {activeTab === 'performance' && canOpenSection('performance') && (
+              <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
+                <TeamPerformanceView refreshKey={reportRefreshKey} />
+              </Suspense>
+            )}
+            {activeTab === 'attention' && canOpenSection('attention') && (
+              <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
+                <TeamAttentionView tasks={visibleTasks} onOpenTask={handleOpenTaskDetail} refreshKey={reportRefreshKey} />
               </Suspense>
             )}
             {activeTab === 'pool' && canOpenSection('pool') && currentUser && (

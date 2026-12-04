@@ -84,6 +84,8 @@ const TAB_PERMISSION: Partial<Record<ActiveTab, string>> = {
   capacity: PERMISSIONS.tasksView,
   extensions: PERMISSIONS.tasksView,
   pool: PERMISSIONS.tasksView,
+  performance: PERMISSIONS.tasksView,
+  attention: PERMISSIONS.tasksView,
 };
 
 /** Whether a section (menu entry and page) is available to the user. Chat and settings always are. */
