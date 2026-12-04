@@ -12,7 +12,7 @@ export const FEATURE = {
   taskTemplates: 'TaskTemplates', taskImport: 'TaskImport', taskPlanning: 'TaskPlanning', bulkActions: 'BulkActions',
   workTypes: 'WorkTypes', handoff: 'Handoff', archive: 'Archive',
   automation: 'Automation', sla: 'Sla', webhooks: 'Webhooks', membership: 'Membership', reportSubscriptions: 'ReportSubscriptions', retention: 'Retention',
-  executiveDashboard: 'ExecutiveDashboard', auditTrail: 'AuditTrail', teamCapacity: 'TeamCapacity', deadlineExtensions: 'DeadlineExtensions', taskPool: 'TaskPool', performanceReport: 'PerformanceReport', escalation: 'Escalation',
+  executiveDashboard: 'ExecutiveDashboard', auditTrail: 'AuditTrail', teamCapacity: 'TeamCapacity', deadlineExtensions: 'DeadlineExtensions', taskPool: 'TaskPool', performanceReport: 'PerformanceReport', escalation: 'Escalation', okr: 'Okr',
 } as const;
 
 let features: ReadonlySet<string> = new Set();

@@ -31,6 +31,7 @@ const ExecutiveDashboardView = lazy(() => import('./components/insights/Executiv
 const GanttView = lazy(() => import('./components/insights/GanttView').then(m => ({ default: m.GanttView })));
 const TeamPerformanceView = lazy(() => import('./components/insights/TeamPerformanceView').then(m => ({ default: m.TeamPerformanceView })));
 const TeamAttentionView = lazy(() => import('./components/insights/TeamAttentionView').then(m => ({ default: m.TeamAttentionView })));
+const OkrView = lazy(() => import('./components/insights/OkrView').then(m => ({ default: m.OkrView })));
 const TaskPoolView = lazy(() => import('./components/extensions/TaskPoolView').then(m => ({ default: m.TaskPoolView })));
 const ExtensionsInboxView = lazy(() => import('./components/extensions/ExtensionsInboxView').then(m => ({ default: m.ExtensionsInboxView })));
 const TeamCapacityView = lazy(() => import('./components/insights/TeamCapacityView').then(m => ({ default: m.TeamCapacityView })));
@@ -125,6 +126,7 @@ const PAGE_TITLES: Record<string, string> = {
   pool: 'استخر فعالیت‌ها',
   performance: 'گزارش عملکرد',
   attention: 'نیازمند توجه',
+  okr: 'اهداف و نتایج کلیدی',
 };
 
 // The welcome dashboard of the commercial look (config/brand.ts), or the original one.
@@ -582,6 +584,7 @@ export default function App() {
       case 'pool': return featureOn(FEATURE.taskPool);
       case 'performance': return featureOn(FEATURE.performanceReport);
       case 'attention': return featureOn(FEATURE.escalation);
+      case 'okr': return featureOn(FEATURE.okr);
       default: return true;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1791,6 +1794,11 @@ export default function App() {
             {activeTab === 'attention' && canOpenSection('attention') && (
               <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
                 <TeamAttentionView tasks={visibleTasks} onOpenTask={handleOpenTaskDetail} refreshKey={reportRefreshKey} />
+              </Suspense>
+            )}
+            {activeTab === 'okr' && canOpenSection('okr') && (
+              <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
+                <OkrView tasks={visibleTasks} />
               </Suspense>
             )}
             {activeTab === 'pool' && canOpenSection('pool') && currentUser && (
