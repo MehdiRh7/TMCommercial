@@ -6,6 +6,7 @@ import { TaskFeatureActions } from './tasks/TaskFeatureActions';
 import { TaskVisualHistory } from './TaskVisualHistory';
 import { TaskSplitPanel } from './tasks/TaskSplitPanel';
 import { TaskReviewBox } from './approvals/TaskReviewBox';
+import { responsibleIdsOf } from '../utils/taskPeople';
 import { TaskExtensionBox } from './extensions/TaskExtensionBox';
 import { PostToPoolButton } from './extensions/PostToPoolButton';
 import { TaskExtrasPanel } from './tasks/TaskExtrasPanel';
@@ -732,7 +733,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
           <TaskSplitPanel task={task} refreshKey={refreshKey} onOpenTask={onOpenTask} canApprove={isTaskOwner || (can(currentUser, 'Tasks.Split') && (isOwnerOrTaskAdmin || isAssignee))} />
 
           {/* Task pool (commercial edition): the creator of a task nobody holds puts it up for anyone */}
-          {poolOn && isTaskCreator && !isSplit && task.status !== 'completed' && !(task.responsibleUserIds?.length || task.assignedUserId) && <PostToPoolButton taskId={task.id} />}
+          {poolOn && isTaskCreator && !isSplit && task.status !== 'completed' && (responsibleIdsOf(task).every((id) => id === currentUser.id)) && <PostToPoolButton taskId={task.id} />}
 
           {/* More time (commercial edition): the responsible asks, the creator decides */}
           {extensionsOn && currentUser && (
