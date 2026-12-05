@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Check, FileText, HardDrive, ReceiptText, Sparkles, Users } from 'lucide-react';
 import { AdminCard, Notice, PrimaryButton, SecondaryButton, StatusBadge, inputClass } from '../admin/AdminUi';
+import { loadEdition } from '../../services/editionApi';
 import { formatJalaliDay } from '../tasks/taskLookups';
 import { appConfirm } from '../../utils/appDialog';
 import { showToast } from '../../utils/toast';
@@ -72,7 +73,7 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
 
   const load = useCallback(() => {
     Promise.all([getPlanCatalog(), getSubscription(), listMyOrders(), listInvoices(), getGateway()])
-      .then(([p, s, o, i, g]) => { setPlans(p); setSub(s); setOrders(o); setInvoices(i); setSandbox(g.sandbox); setError(''); })
+      .then(([p, s, o, i, g]) => { setPlans(p); setSub(s); setOrders(o); setInvoices(i); setSandbox(g.sandbox); setError(''); void loadEdition(); })
       .catch((err) => setError(userErrorMessage(err, 'اطلاعات اشتراک خوانده نشد.')));
   }, []);
   useEffect(load, [load]);
@@ -129,6 +130,7 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
     setBusy(true);
     try {
       setSub(await startTrialRequest());
+      void loadEdition(); // the menus follow the new plan at once
       showToast('دوره‌ی آزمایشی ۱۴ روزه شروع شد.', 'ok');
     } catch (err) {
       setError(userErrorMessage(err, 'دوره‌ی آزمایشی شروع نشد.'));
