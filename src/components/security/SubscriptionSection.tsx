@@ -35,12 +35,12 @@ const STATUS: Record<SubscriptionStatus, { tone: 'slate' | 'green' | 'amber' | '
   ReadOnly: { tone: 'red', label: 'منقضی — فقط خواندنی' },
 };
 
-const money = (value: number) => (value === 0 ? 'رایگان' : `${toPersianDigits(value.toLocaleString('en-US'))} تومان`);
+export const money = (value: number) => (value === 0 ? 'رایگان' : `${toPersianDigits(value.toLocaleString('en-US'))} تومان`);
 const limit = (value: number | null, unit: string) => (value === null ? 'نامحدود' : `${toPersianDigits(value.toLocaleString('en-US'))} ${unit}`);
 const MONTHS = [1, 3, 6, 12];
 
 /** A plain printable page of one invoice (the browser's print dialog saves it as a PDF). */
-function printInvoice(i: PlanInvoice) {
+export function printInvoice(i: PlanInvoice) {
   const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
   const w = window.open('', '_blank', 'width=720,height=800');
   if (!w) return;

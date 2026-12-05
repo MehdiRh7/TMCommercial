@@ -4,7 +4,9 @@ import { appConfirm, appPrompt } from '../../utils/appDialog';
 import { showToast } from '../../utils/toast';
 import { userErrorMessage } from '../../utils/errorMessages';
 import { toPersianDigits } from '../../utils/helpers';
-import { approveOrder, listAllOrders, ORDER_STATUS_LABEL, rejectOrder, type PlanOrder } from '../../services/plansApi';
+import { printInvoice, money } from './SubscriptionSection';
+import { formatJalaliDay } from '../tasks/taskLookups';
+import { approveOrder, listAllInvoices, listAllOrders, ORDER_STATUS_LABEL, rejectOrder, type PlanInvoice, type PlanOrder } from '../../services/plansApi';
 
 const TONE = { Pending: 'amber', Approved: 'green', Rejected: 'red', Cancelled: 'slate' } as const;
 
@@ -13,10 +15,11 @@ export const PlanOrdersSection: React.FC = () => {
   const [orders, setOrders] = useState<PlanOrder[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [invoices, setInvoices] = useState<PlanInvoice[]>([]);
 
   const load = useCallback(() => {
-    listAllOrders()
-      .then((o) => { setOrders(o); setError(''); })
+    Promise.all([listAllOrders(), listAllInvoices()])
+      .then(([o, i]) => { setOrders(o); setInvoices(i); setError(''); })
       .catch((err) => setError(userErrorMessage(err, 'سفارش‌ها خوانده نشد.')));
   }, []);
   useEffect(load, [load]);
@@ -47,7 +50,7 @@ export const PlanOrdersSection: React.FC = () => {
 
   return (
     <AdminCard className="p-5 sm:p-6 space-y-4">
-      <h3 className="text-base font-extrabold text-slate-900 dark:text-white">سفارش‌های پلن</h3>
+      <h3 className="text-base font-extrabold text-slate-900 dark:text-white">سفارش‌ها و فاکتورها</h3>
       {error && <Notice type="error">{error}</Notice>}
       {orders.length === 0 && <p className="text-xs text-slate-500">سفارشی ثبت نشده است.</p>}
       <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
@@ -66,6 +69,20 @@ export const PlanOrdersSection: React.FC = () => {
                 <SecondaryButton type="button" disabled={busy} onClick={() => void reject(o)}>رد</SecondaryButton>
               </span>
             )}
+          </li>
+        ))}
+      </ul>
+      <h3 className="text-base font-extrabold text-slate-900 dark:text-white pt-2">فاکتورها</h3>
+      {invoices.length === 0 && <p className="text-xs text-slate-500">فاکتوری صادر نشده است.</p>}
+      <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+        {invoices.map((i) => (
+          <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+            <b dir="ltr">{i.number}</b>
+            <span>{i.planName} — {toPersianDigits(i.months)} ماه</span>
+            <span>{money(i.total)} (مالیات {money(i.tax)})</span>
+            <span className="text-slate-500">{i.paidBy === 'online' ? 'آنلاین' : 'دستی'} · {formatJalaliDay(i.issuedAtUtc)}</span>
+            <span className="text-slate-400" dir="ltr">{i.tenantId.slice(0, 8)}</span>
+            <SecondaryButton type="button" onClick={() => printInvoice(i)}>چاپ</SecondaryButton>
           </li>
         ))}
       </ul>

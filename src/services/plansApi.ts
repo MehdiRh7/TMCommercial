@@ -82,6 +82,7 @@ export const listInvoices = () => apiRequest<PlanInvoice[]>('GET', '/api/plans/i
 // The seller's side (permission Plans.Manage): every organization's orders.
 export const listAllOrders = (status?: OrderStatus) =>
   apiRequest<PlanOrder[]>('GET', `/api/plans/admin/orders${status ? `?status=${status}` : ''}`, { cache: 'no-store' });
+export const listAllInvoices = () => apiRequest<PlanInvoice[]>('GET', '/api/plans/admin/invoices', { cache: 'no-store' });
 export const approveOrder = (id: string, note?: string) => apiRequest<PlanOrder>('POST', `/api/plans/admin/orders/${id}/approve`, { body: { note } });
 export const rejectOrder = (id: string, note: string) => apiRequest<PlanOrder>('POST', `/api/plans/admin/orders/${id}/reject`, { body: { note } });
 
