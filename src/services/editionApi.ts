@@ -8,7 +8,7 @@ import { apiRequest, NexusApiError } from './nexusApi';
 export const FEATURE = {
   sso: 'Sso', mfa: 'Mfa', passwordPolicy: 'PasswordPolicy', serviceAccounts: 'ServiceAccounts', guestAccounts: 'GuestAccounts',
   ldapSync: 'LdapSync', offboarding: 'Offboarding',
-  customStatuses: 'CustomStatuses', pendingStatus: 'PendingStatus', taskReview: 'TaskReview', timesheets: 'Timesheets',
+  customStatuses: 'CustomStatuses', pendingStatus: 'PendingStatus', plans: 'Plans', taskReview: 'TaskReview', timesheets: 'Timesheets',
   taskTemplates: 'TaskTemplates', taskImport: 'TaskImport', taskPlanning: 'TaskPlanning', bulkActions: 'BulkActions',
   workTypes: 'WorkTypes', handoff: 'Handoff', archive: 'Archive',
   automation: 'Automation', sla: 'Sla', webhooks: 'Webhooks', membership: 'Membership', reportSubscriptions: 'ReportSubscriptions', retention: 'Retention',
