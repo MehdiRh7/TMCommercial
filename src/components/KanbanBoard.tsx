@@ -11,6 +11,7 @@ import { TaskListView } from './TaskListView';
 import { ColumnSlider } from './ColumnSlider';
 import { TaskMatrixBoard } from './TaskMatrixBoard';
 import { getTaskLastModifiedTime } from '../utils/helpers';
+import { useCustomStatuses } from './tasks/taskLookups';
 import { BoardViewSettings, DEFAULT_BOARD_VIEW, buildTaskGroups, isCurrentTask } from '../utils/boardView';
 
 const DashboardCharts = lazy(() => import('./DashboardCharts').then(m => ({ default: m.DashboardCharts })));
@@ -90,9 +91,18 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   // Group tasks by status in a single pass, then sort each column by last
   // modification time (newest first). Every status always gets a column, even with zero tasks
   // (all four statuses, also while only current tasks are shown).
+  const customStatuses = useCustomStatuses();
+  const pendingStatus = customStatuses.find((s) => s.isPending);
   const columns = useMemo(() => {
     const byStatus = new Map<TaskStatus, Task[]>();
+    const pending: Task[] = [];
     for (const task of boardTasks) {
+      // «در انتظار» is a column of its own, shown only while a task is in it.
+      if (pendingStatus && task.server?.customStatusId === pendingStatus.id) {
+        pending.push(task);
+        continue;
+      }
+
       const bucket = byStatus.get(task.status);
       if (bucket) {
         bucket.push(task);
@@ -101,12 +111,22 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
       }
     }
 
-    return STATUS_KEYS.map((st) => ({
+    const newestFirst = (a: Task, b: Task) => getTaskLastModifiedTime(b) - getTaskLastModifiedTime(a);
+    const list = STATUS_KEYS.map((st) => ({
+      key: st as string,
       status: st,
-      tasks: (byStatus.get(st) ?? [])
-        .sort((a, b) => getTaskLastModifiedTime(b) - getTaskLastModifiedTime(a)),
+      title: undefined as string | undefined,
+      noDrop: false,
+      tasks: (byStatus.get(st) ?? []).sort(newestFirst),
     }));
-  }, [boardTasks]);
+    if (pendingStatus && pending.length > 0) {
+      // Next to «متوقف», whose category it belongs to.
+      list.splice(list.findIndex((c) => c.status === 'paused') + 1, 0, {
+        key: `custom:${pendingStatus.id}`, status: 'paused', title: pendingStatus.name, noDrop: true, tasks: pending.sort(newestFirst),
+      });
+    }
+    return list;
+  }, [boardTasks, pendingStatus]);
 
   const groups = useMemo(
     () => (view.groupBy === 'status' || view.groupBy === 'none' || view.groupBy === 'matrix' ? [] : buildTaskGroups(boardTasks, view.groupBy)),
@@ -174,11 +194,13 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
       {filterPanel}
 
       {view.groupBy === 'status' && (
-        <div className={`grid gap-4 sm:gap-4.5 items-start grid-cols-1 md:grid-cols-2 lg:grid-cols-4`}>
-          {columns.map(({ status, tasks: columnTasks }) => (
+        <div className={`grid gap-4 sm:gap-4.5 items-start grid-cols-1 md:grid-cols-2 ${columns.length > 4 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
+          {columns.map(({ key, status, title, noDrop, tasks: columnTasks }) => (
             <KanbanColumn
-              key={status}
+              key={key}
               status={status}
+              title={title}
+              noDrop={noDrop}
               tasks={columnTasks}
               currentUser={currentUser}
               showDetails={view.showDetails}

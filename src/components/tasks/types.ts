@@ -12,6 +12,8 @@ export interface CustomStatus {
   color: string | null;
   sortOrder: number;
   isActive: boolean;
+  /** The system's «در انتظار» status (a task is in it while it has a blocker). */
+  isPending?: boolean;
 }
 export interface SaveCustomStatus {
   name: string;

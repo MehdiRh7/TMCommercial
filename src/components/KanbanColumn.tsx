@@ -20,6 +20,10 @@ interface KanbanColumnProps {
   onOpenProjectDetails?: (task: Task) => void;
   onToggleSubTask?: (taskId: string, subTaskId: string) => void;
   showDetails?: boolean;
+  /** A column of a custom status (e.g. «در انتظار») shown under its own name; its tasks are of `status`'s category. */
+  title?: string;
+  /** Tasks cannot be dropped here (the status needs something the drop cannot give, like a blocker). */
+  noDrop?: boolean;
 }
 
 const KanbanColumnBase: React.FC<KanbanColumnProps> = ({
@@ -35,13 +39,15 @@ const KanbanColumnBase: React.FC<KanbanColumnProps> = ({
   onOpenProjectDetails,
   onToggleSubTask,
   showDetails = true,
+  title,
+  noDrop = false,
 }) => {
   // Columns start open (the board is the main screen); the header closes one.
   const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
   const canCreate = can(currentUser, PERMISSIONS.tasksCreate);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
 
-  const cfg = STATUSES[status];
+  const cfg = title ? { ...STATUSES[status], title } : STATUSES[status];
 
   const dragHighlightStyles: Record<TaskStatus, string> = {
     todo: 'border-indigo-500 ring-4 ring-indigo-400/50 bg-indigo-50/70 dark:bg-indigo-950/50 shadow-xl scale-[1.01]',
@@ -53,6 +59,7 @@ const KanbanColumnBase: React.FC<KanbanColumnProps> = ({
   return (
     <div
       onDragOver={(e) => {
+        if (noDrop) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = 'move';
         if (!isDragOver) setIsDragOver(true);
@@ -64,6 +71,7 @@ const KanbanColumnBase: React.FC<KanbanColumnProps> = ({
         }
       }}
       onDrop={(e) => {
+        if (noDrop) return;
         e.preventDefault();
         setIsDragOver(false);
         const taskId = e.dataTransfer.getData('text/plain');
@@ -84,7 +92,7 @@ const KanbanColumnBase: React.FC<KanbanColumnProps> = ({
         </span>
         {isDragOver && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">رها کنید</span>}
         <span className="flex-1" />
-        {canCreate && (
+        {canCreate && !noDrop && (
           <button
             type="button"
             onClick={() => onOpenCreateForStatus(status)}
@@ -131,7 +139,7 @@ const KanbanColumnBase: React.FC<KanbanColumnProps> = ({
                 <p className="text-xs text-slate-400 dark:text-slate-500 font-medium mb-2">
                   هیچ فعالیتی در این بخش وجود ندارد
                 </p>
-                {canCreate && (
+                {canCreate && !noDrop && (
                 <button
                   type="button"
                   onClick={() => onOpenCreateForStatus(status)}
