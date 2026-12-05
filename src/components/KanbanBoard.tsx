@@ -179,28 +179,31 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
       </div>
       {filterPanel}
 
-      {view.groupBy === 'status' && (
-        <div className={`grid gap-4 sm:gap-4.5 items-start grid-cols-1 md:grid-cols-2 ${columns.length > 4 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
-          {columns.map(({ status, noDrop, tasks: columnTasks }) => (
-            <KanbanColumn
-              key={status}
-              status={status}
-              noDrop={noDrop}
-              tasks={columnTasks}
-              currentUser={currentUser}
-              showDetails={view.showDetails}
-              onOpenCreateForStatus={onOpenCreateForStatus}
-              onEditTask={onEditTask}
-              onDeleteTask={onDeleteTask}
-              onStatusChange={onStatusChange}
-              onPreviewAttachment={onPreviewAttachment}
-              onViewDetails={onViewDetails}
-              onOpenProjectDetails={onOpenProjectDetails}
-              onToggleSubTask={onToggleSubTask}
-            />
-          ))}
-        </div>
-      )}
+      {view.groupBy === 'status' && (() => {
+        const statusColumns = columns.map(({ status, noDrop, tasks: columnTasks }) => (
+          <KanbanColumn
+            key={status}
+            status={status}
+            noDrop={noDrop}
+            tasks={columnTasks}
+            currentUser={currentUser}
+            showDetails={view.showDetails}
+            onOpenCreateForStatus={onOpenCreateForStatus}
+            onEditTask={onEditTask}
+            onDeleteTask={onDeleteTask}
+            onStatusChange={onStatusChange}
+            onPreviewAttachment={onPreviewAttachment}
+            onViewDetails={onViewDetails}
+            onOpenProjectDetails={onOpenProjectDetails}
+            onToggleSubTask={onToggleSubTask}
+          />
+        ));
+        // Four columns fit as they are; with «در انتظار» as a fifth the board slides sideways like the other groupings,
+        // so the cards keep their size.
+        return columns.length > 4
+          ? <ColumnSlider label="ستون‌ها">{statusColumns}</ColumnSlider>
+          : <div className="grid gap-4 sm:gap-4.5 items-start grid-cols-1 md:grid-cols-2 lg:grid-cols-4">{statusColumns}</div>;
+      })()}
 
       {view.groupBy === 'none' && (
         <TaskListView tasks={boardTasks} showDetails={view.showDetails} onViewDetails={onViewDetails} currentUser={currentUser} />
