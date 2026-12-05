@@ -7,8 +7,13 @@ import { showToast } from '../../utils/toast';
 import { userErrorMessage } from '../../utils/errorMessages';
 import { toPersianDigits } from '../../utils/helpers';
 import {
-  assignPlan,
+  cancelOrder,
+  createOrder,
   getPlanCatalog,
+  listMyOrders,
+  ORDER_STATUS_LABEL,
+  startTrial as startTrialRequest,
+  type PlanOrder,
   getSubscription,
   PLAN_FEATURE_TITLES,
   type PlanInfo,
@@ -27,10 +32,11 @@ const STATUS: Record<SubscriptionStatus, { tone: 'slate' | 'green' | 'amber' | '
 const money = (value: number) => (value === 0 ? 'رایگان' : `${toPersianDigits(value.toLocaleString('en-US'))} تومان`);
 const limit = (value: number | null, unit: string) => (value === null ? 'نامحدود' : `${toPersianDigits(value.toLocaleString('en-US'))} ${unit}`);
 const MONTHS = [1, 3, 6, 12];
+const ORDER_TONE = { Pending: 'amber', Approved: 'green', Rejected: 'red', Cancelled: 'slate' } as const;
 
 /**
  * «اشتراک و پلن» (commercial edition): the organization's own plan and status, and the plans on sale side by side. Whoever
- * manages the membership can give the organization a plan (or start the 14-day trial); paying online comes later.
+ * manages the membership orders a plan (or starts the 14-day trial); the seller approves the order and the plan starts. Paying online comes later.
  */
 export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManage }) => {
   const [plans, setPlans] = useState<PlanInfo[]>([]);
@@ -38,22 +44,40 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [months, setMonths] = useState(1);
+  const [orders, setOrders] = useState<PlanOrder[]>([]);
 
   const load = useCallback(() => {
-    Promise.all([getPlanCatalog(), getSubscription()])
-      .then(([p, s]) => { setPlans(p); setSub(s); setError(''); })
+    Promise.all([getPlanCatalog(), getSubscription(), listMyOrders()])
+      .then(([p, s, o]) => { setPlans(p); setSub(s); setOrders(o); setError(''); })
       .catch((err) => setError(userErrorMessage(err, 'اطلاعات اشتراک خوانده نشد.')));
   }, []);
   useEffect(load, [load]);
 
+  const hasOpenOrder = orders.some((o) => o.status === 'Pending');
+
   const choose = async (plan: PlanInfo) => {
-    if (!(await appConfirm(`پلن «${plan.name}» برای ${toPersianDigits(months)} ماه فعال شود؟`))) return;
+    const price = months === 12 ? plan.yearlyPrice : plan.monthlyPrice * months;
+    if (!(await appConfirm(`سفارش پلن «${plan.name}» برای ${toPersianDigits(months)} ماه (${money(price)} + مالیات) ثبت شود؟`))) return;
     setBusy(true);
     try {
-      setSub(await assignPlan({ planCode: plan.code, months }));
-      showToast('پلن فعال شد.', 'ok');
+      await createOrder({ planCode: plan.code, months });
+      showToast('سفارش ثبت شد؛ پس از تأیید، پلن فعال می‌شود.', 'ok');
+      load();
     } catch (err) {
-      setError(userErrorMessage(err, 'پلن تغییر نکرد.'));
+      setError(userErrorMessage(err, 'سفارش ثبت نشد.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancel = async (order: PlanOrder) => {
+    if (!(await appConfirm('این سفارش لغو شود؟'))) return;
+    setBusy(true);
+    try {
+      await cancelOrder(order.id);
+      load();
+    } catch (err) {
+      setError(userErrorMessage(err, 'سفارش لغو نشد.'));
     } finally {
       setBusy(false);
     }
@@ -62,7 +86,7 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
   const startTrial = async () => {
     setBusy(true);
     try {
-      setSub(await assignPlan({ planCode: 'trial', trial: true }));
+      setSub(await startTrialRequest());
       showToast('دوره‌ی آزمایشی ۱۴ روزه شروع شد.', 'ok');
     } catch (err) {
       setError(userErrorMessage(err, 'دوره‌ی آزمایشی شروع نشد.'));
@@ -136,14 +160,32 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
                 ))}
               </ul>
               {canManage && (
-                <PrimaryButton type="button" disabled={busy} onClick={() => void choose(plan)} className="mt-auto">
-                  {current ? 'تمدید' : 'انتخاب این پلن'}
+                <PrimaryButton type="button" disabled={busy || hasOpenOrder} onClick={() => void choose(plan)} className="mt-auto">
+                  {current ? 'سفارش تمدید' : 'سفارش این پلن'}
                 </PrimaryButton>
               )}
             </div>
           );
         })}
       </div>
+
+      {orders.length > 0 && (
+        <div className="space-y-2">
+          <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">سفارش‌ها</h4>
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            {orders.map((o) => (
+              <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                <b>{o.planName}</b>
+                <span>{toPersianDigits(o.months)} ماه</span>
+                <span>{money(o.total)} (با مالیات {toPersianDigits(o.taxPercent)}٪)</span>
+                <StatusBadge tone={ORDER_TONE[o.status]}>{ORDER_STATUS_LABEL[o.status]}</StatusBadge>
+                {o.decisionNote && <span className="text-slate-500">{o.decisionNote}</span>}
+                {o.status === 'Pending' && canManage && <SecondaryButton type="button" disabled={busy} onClick={() => void cancel(o)}>لغو سفارش</SecondaryButton>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </AdminCard>
   );
 };

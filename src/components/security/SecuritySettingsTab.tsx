@@ -17,6 +17,7 @@ import {
 } from '../admin/AdminUi';
 import { JalaliDatePicker } from '../JalaliDatePicker';
 import { FEATURE, useFeature } from '../../services/editionApi';
+import { PlanOrdersSection } from './PlanOrdersSection';
 import { SubscriptionSection } from './SubscriptionSection';
 import { appConfirm } from '../../utils/appDialog';
 import { showToast } from '../../utils/toast';
@@ -47,10 +48,10 @@ import type { ImportPreview, ImportResult, Membership, MembershipStatus, Service
  * SystemAdministration only asks these two exports (docs/UI-WORKSTREAMS.md).
  */
 export function canSeeSecuritySettings(can: (permission: string) => boolean): boolean {
-  return can(ADMIN_PERMISSIONS.usersUpdate) || can(ADMIN_PERMISSIONS.settingsUpdate) || can(ADMIN_PERMISSIONS.membershipView);
+  return can(ADMIN_PERMISSIONS.usersUpdate) || can(ADMIN_PERMISSIONS.settingsUpdate) || can(ADMIN_PERMISSIONS.membershipView) || can(ADMIN_PERMISSIONS.plansManage);
 }
 
-type Section = 'service' | 'password' | 'plan' | 'subscription' | 'retention' | 'import';
+type Section = 'service' | 'password' | 'plan' | 'subscription' | 'orders' | 'retention' | 'import';
 
 export const SecuritySettingsTab: React.FC<{ can: (permission: string) => boolean }> = ({ can }) => {
   const plansOn = useFeature(FEATURE.plans);
@@ -58,6 +59,7 @@ export const SecuritySettingsTab: React.FC<{ can: (permission: string) => boolea
     ...(can(ADMIN_PERMISSIONS.usersView) ? [{ id: 'service' as const, label: 'حساب‌های سرویس', icon: Bot }] : []),
     ...(can(ADMIN_PERMISSIONS.settingsUpdate) ? [{ id: 'password' as const, label: 'سیاست رمز عبور', icon: ShieldCheck }] : []),
     ...(can(ADMIN_PERMISSIONS.membershipView) ? [{ id: 'plan' as const, label: 'پلن و مصرف', icon: Gauge }, ...(plansOn ? [{ id: 'subscription' as const, label: 'اشتراک و پلن', icon: CreditCard }] : []), { id: 'retention' as const, label: 'نگهداری داده', icon: Timer }] : []),
+    ...(plansOn && can(ADMIN_PERMISSIONS.plansManage) ? [{ id: 'orders' as const, label: 'سفارش‌های پلن', icon: CreditCard }] : []),
     ...(can(ADMIN_PERMISSIONS.tasksCreate) ? [{ id: 'import' as const, label: 'ورود فعالیت از فایل', icon: FileSpreadsheet }] : []),
   ];
   const [active, setActive] = useState<Section>(tabs[0]?.id ?? 'import');
@@ -69,6 +71,7 @@ export const SecuritySettingsTab: React.FC<{ can: (permission: string) => boolea
       {current === 'password' && <PasswordPolicySection />}
       {current === 'plan' && <PlanSection canManage={can(ADMIN_PERMISSIONS.membershipManage)} />}
       {current === 'subscription' && <SubscriptionSection canManage={can(ADMIN_PERMISSIONS.membershipManage)} />}
+      {current === 'orders' && <PlanOrdersSection />}
       {current === 'retention' && <RetentionSection canManage={can(ADMIN_PERMISSIONS.membershipManage)} />}
       {current === 'import' && <ImportSection />}
     </div>

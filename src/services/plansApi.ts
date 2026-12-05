@@ -35,8 +35,46 @@ export interface Subscription {
 
 export const getPlanCatalog = () => apiRequest<PlanInfo[]>('GET', '/api/plans/catalog', { cache: 'no-store' });
 export const getSubscription = () => apiRequest<Subscription>('GET', '/api/plans/subscription', { cache: 'no-store' });
-export const assignPlan = (input: { planCode: string; months?: number; trial?: boolean }) =>
-  apiRequest<Subscription>('PUT', '/api/plans/subscription', { body: input });
+export const startTrial = () => apiRequest<Subscription>('POST', '/api/plans/subscription/trial');
+
+export type OrderStatus = 'Pending' | 'Approved' | 'Rejected' | 'Cancelled';
+
+export interface PlanOrder {
+  id: string;
+  tenantId: string;
+  planCode: string;
+  planName: string;
+  months: number;
+  subtotal: number;
+  taxPercent: number;
+  tax: number;
+  total: number;
+  reference: string | null;
+  status: OrderStatus;
+  requestedByUserId: string;
+  requestedByName: string | null;
+  createdAtUtc: string;
+  decidedAtUtc: string | null;
+  decisionNote: string | null;
+}
+
+export const listMyOrders = () => apiRequest<PlanOrder[]>('GET', '/api/plans/orders', { cache: 'no-store' });
+export const createOrder = (input: { planCode: string; months: number; reference?: string }) =>
+  apiRequest<PlanOrder>('POST', '/api/plans/orders', { body: input });
+export const cancelOrder = (id: string) => apiRequest<PlanOrder>('POST', `/api/plans/orders/${id}/cancel`);
+
+// The seller's side (permission Plans.Manage): every organization's orders.
+export const listAllOrders = (status?: OrderStatus) =>
+  apiRequest<PlanOrder[]>('GET', `/api/plans/admin/orders${status ? `?status=${status}` : ''}`, { cache: 'no-store' });
+export const approveOrder = (id: string, note?: string) => apiRequest<PlanOrder>('POST', `/api/plans/admin/orders/${id}/approve`, { body: { note } });
+export const rejectOrder = (id: string, note: string) => apiRequest<PlanOrder>('POST', `/api/plans/admin/orders/${id}/reject`, { body: { note } });
+
+export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+  Pending: 'در انتظار بررسی',
+  Approved: 'تأیید شد',
+  Rejected: 'رد شد',
+  Cancelled: 'لغو شد',
+};
 
 /** Persian names of the features a plan can include. */
 export const PLAN_FEATURE_TITLES: Record<string, string> = {

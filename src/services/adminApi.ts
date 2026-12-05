@@ -34,6 +34,7 @@ export const ADMIN_PERMISSIONS = {
   ldapUpdate: 'ldap_settings.update',
   membershipView: 'Membership.View',
   membershipManage: 'Membership.Manage',
+  plansManage: 'Plans.Manage',
   tasksCreate: 'Tasks.Create',
   orgManageAssignments: 'org_structure.manage_assignments',
 } as const;
