@@ -23,7 +23,7 @@ import type { TaskBrief, TaskListRow, TaskPlanning } from './types';
  * waiting for it, a free-text blocker and the acceptance criteria. The server refuses to complete the
  * task while a dependency is open or a criterion is not met; only the owner or a task manager edits.
  */
-export const TaskPlanningPanel: React.FC<{ task: Task; canEdit: boolean }> = ({ task, canEdit }) => {
+export const TaskPlanningPanel: React.FC<{ task: Task; canEdit: boolean; onTaskChanged?: () => void }> = ({ task, canEdit, onTaskChanged }) => {
   const [planning, setPlanning] = useState<TaskPlanning | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -78,7 +78,12 @@ export const TaskPlanningPanel: React.FC<{ task: Task; canEdit: boolean }> = ({ 
         reason={planning.blockedReason}
         canEdit={canEdit}
         busy={busy}
-        onSave={(reason) => run(() => setTaskBlocker(task.id, reason), 'مانع ذخیره نشد.')}
+        onSave={async (reason) => {
+          const ok = await run(() => setTaskBlocker(task.id, reason), 'مانع ذخیره نشد.');
+          // A blocker puts the task in «در انتظار» and clearing it lets the task go on, so the task itself changed.
+          if (ok) onTaskChanged?.();
+          return ok;
+        }}
       />
 
       <div className="space-y-1.5">

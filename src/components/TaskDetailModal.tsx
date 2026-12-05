@@ -753,7 +753,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
             onArchived={onClose}
           />
           {workTypesOn && <TaskExtrasPanel task={task} canEdit={canEditTask} />}
-          {planningOn && <TaskPlanningPanel task={task} canEdit={canEditTask} />}
+          {planningOn && <TaskPlanningPanel task={task} canEdit={canEditTask} onTaskChanged={onTaskChanged} />}
 
           {/* Time on this task: estimate and logged time (Track 2 owns TaskTimePanel; docs/UI-WORKSTREAMS.md) */}
           {timesheetsOn && <TaskTimePanel task={task} />}
