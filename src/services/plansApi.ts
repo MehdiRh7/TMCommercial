@@ -46,6 +46,7 @@ export interface PlanOrder {
   planName: string;
   months: number;
   subtotal: number;
+  credit: number;
   taxPercent: number;
   tax: number;
   total: number;
@@ -61,12 +62,15 @@ export interface PlanOrder {
 export const listMyOrders = () => apiRequest<PlanOrder[]>('GET', '/api/plans/orders', { cache: 'no-store' });
 export const createOrder = (input: { planCode: string; months: number; reference?: string }) =>
   apiRequest<PlanOrder>('POST', '/api/plans/orders', { body: input });
+export interface PlanQuote { planCode: string; planName: string; months: number; subtotal: number; credit: number; taxPercent: number; tax: number; total: number; isRenewal: boolean }
+export const getQuote = (planCode: string, months: number) =>
+  apiRequest<PlanQuote>('GET', `/api/plans/orders/quote?planCode=${encodeURIComponent(planCode)}&months=${months}`, { cache: 'no-store' });
 export const cancelOrder = (id: string) => apiRequest<PlanOrder>('POST', `/api/plans/orders/${id}/cancel`);
 
 export interface PlanPayment { id: string; orderId: string; amount: number; gateway: string; status: string }
 export interface PlanInvoice {
   id: string; number: string; orderId: string; tenantId: string; planName: string; months: number; periodStart: string; periodEnd: string;
-  subtotal: number; taxPercent: number; tax: number; total: number; paidBy: 'online' | 'manual'; issuedAtUtc: string;
+  subtotal: number; credit: number; taxPercent: number; tax: number; total: number; paidBy: 'online' | 'manual'; issuedAtUtc: string;
 }
 
 export const getGateway = () => apiRequest<{ sandbox: boolean }>('GET', '/api/plans/gateway', { cache: 'no-store' });

@@ -11,6 +11,7 @@ import {
   createOrder,
   finishSandboxPayment,
   getGateway,
+  getQuote,
   listInvoices,
   startPayment,
   type PlanInvoice,
@@ -47,7 +48,7 @@ function printInvoice(i: PlanInvoice) {
   w.document.write(`<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><title>${esc(i.number)}</title>
 <style>body{font-family:Tahoma,sans-serif;padding:32px}table{border-collapse:collapse;width:100%}td{border:1px solid #cbd5e1;padding:8px}</style></head><body>
 <h2>فاکتور ${esc(i.number)}</h2><table>${row('پلن', i.planName)}${row('مدت', `${toPersianDigits(i.months)} ماه`)}${row('از تاریخ', formatJalaliDay(i.periodStart))}
-${row('تا تاریخ', formatJalaliDay(i.periodEnd))}${row('مبلغ', money(i.subtotal))}${row(`مالیات (${toPersianDigits(i.taxPercent)}٪)`, money(i.tax))}${row('مبلغ قابل پرداخت', money(i.total))}
+${row('تا تاریخ', formatJalaliDay(i.periodEnd))}${row('مبلغ', money(i.subtotal))}${i.credit > 0 ? row('کسر باقی‌مانده‌ی پلن قبلی', money(i.credit)) : ''}${row(`مالیات (${toPersianDigits(i.taxPercent)}٪)`, money(i.tax))}${row('مبلغ قابل پرداخت', money(i.total))}
 ${row('نحوه‌ی پرداخت', i.paidBy === 'online' ? 'آنلاین' : 'دستی')}${row('تاریخ صدور', formatJalaliDay(i.issuedAtUtc))}</table></body></html>`);
   w.document.close();
   w.focus();
@@ -79,10 +80,12 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
   const hasOpenOrder = orders.some((o) => o.status === 'Pending');
 
   const choose = async (plan: PlanInfo) => {
-    const price = months === 12 ? plan.yearlyPrice : plan.monthlyPrice * months;
-    if (!(await appConfirm(`سفارش پلن «${plan.name}» برای ${toPersianDigits(months)} ماه (${money(price)} + مالیات) ثبت شود؟`))) return;
     setBusy(true);
     try {
+      const q = await getQuote(plan.code, months);
+      const credit = q.credit > 0 ? `، کسر باقی‌مانده‌ی پلن فعلی ${money(q.credit)}` : '';
+      const ok = await appConfirm(`سفارش پلن «${plan.name}» برای ${toPersianDigits(months)} ماه: ${money(q.subtotal)}${credit}، مالیات ${money(q.tax)}؛ جمع ${money(q.total)}. ثبت شود؟${q.isRenewal ? ' (تمدید از پایان دوره‌ی فعلی)' : ''}`);
+      if (!ok) return;
       await createOrder({ planCode: plan.code, months });
       showToast('سفارش ثبت شد؛ پس از تأیید، پلن فعال می‌شود.', 'ok');
       load();
@@ -216,7 +219,7 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
               <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                 <b>{o.planName}</b>
                 <span>{toPersianDigits(o.months)} ماه</span>
-                <span>{money(o.total)} (با مالیات {toPersianDigits(o.taxPercent)}٪)</span>
+                <span>{money(o.total)} (با مالیات {toPersianDigits(o.taxPercent)}٪{o.credit > 0 ? `، پس از کسر ${money(o.credit)}` : ''})</span>
                 <StatusBadge tone={ORDER_TONE[o.status]}>{ORDER_STATUS_LABEL[o.status]}</StatusBadge>
                 {o.decisionNote && <span className="text-slate-500">{o.decisionNote}</span>}
                 {o.status === 'Pending' && canManage && sandbox && <PrimaryButton type="button" disabled={busy} onClick={() => void pay(o)}>پرداخت آنلاین (آزمایشی)</PrimaryButton>}
@@ -234,7 +237,7 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
               <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                 <b dir="ltr">{i.number}</b>
                 <span>{i.planName} — {toPersianDigits(i.months)} ماه</span>
-                <span>مبلغ {money(i.subtotal)} + مالیات {money(i.tax)} = <b>{money(i.total)}</b></span>
+                <span>مبلغ {money(i.subtotal)}{i.credit > 0 ? ` − ${money(i.credit)}` : ''} + مالیات {money(i.tax)} = <b>{money(i.total)}</b></span>
                 <span className="text-slate-500">{formatJalaliDay(i.issuedAtUtc)}</span>
                 <SecondaryButton type="button" onClick={() => printInvoice(i)}>چاپ</SecondaryButton>
               </li>

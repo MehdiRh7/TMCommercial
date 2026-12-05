@@ -98,6 +98,7 @@ import { reportTabsFor } from './utils/reportTabs';
 import { isOrgStructureAvailable, orgStructureLookupKey, getSubstitutionInbox, getMyPlacement, SubstitutionInbox, ORG_STRUCTURE_PERMISSIONS } from './services/orgStructureApi';
 import { HiddenInfo, isActivePostSwitching, revertActivePost, setActivePostSwitching, setActivePostUser, setHeldPosts, taskInPosts, useActivePost } from './utils/activePost';
 import { readLookup, refreshLookup, useLookup } from './utils/lookupCache';
+import { SubscriptionBanner } from './components/SubscriptionBanner';
 import { loadEdition, resetEdition, featureOn, anyFeatureOn, useEdition, FEATURE } from './services/editionApi';
 import { can, canOpenTab, firstAllowedTab, PERMISSIONS } from './utils/permissions';
 import { userErrorMessage } from './utils/errorMessages';
@@ -1666,6 +1667,7 @@ export default function App() {
 
           {/* Main Content Workspace */}
           <main className="app-main flex-1 w-full lg:w-auto min-w-0">
+        {featureOn(FEATURE.plans) && can(currentUser, 'Membership.Manage') && <SubscriptionBanner />}
         
         {/* Error Alert */}
         {pbError && (
