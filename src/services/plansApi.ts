@@ -63,6 +63,18 @@ export const createOrder = (input: { planCode: string; months: number; reference
   apiRequest<PlanOrder>('POST', '/api/plans/orders', { body: input });
 export const cancelOrder = (id: string) => apiRequest<PlanOrder>('POST', `/api/plans/orders/${id}/cancel`);
 
+export interface PlanPayment { id: string; orderId: string; amount: number; gateway: string; status: string }
+export interface PlanInvoice {
+  id: string; number: string; orderId: string; tenantId: string; planName: string; months: number; periodStart: string; periodEnd: string;
+  subtotal: number; taxPercent: number; tax: number; total: number; paidBy: 'online' | 'manual'; issuedAtUtc: string;
+}
+
+export const getGateway = () => apiRequest<{ sandbox: boolean }>('GET', '/api/plans/gateway', { cache: 'no-store' });
+export const startPayment = (orderId: string) => apiRequest<PlanPayment>('POST', `/api/plans/orders/${orderId}/pay`);
+export const finishSandboxPayment = (paymentId: string, success: boolean) =>
+  apiRequest<PlanOrder>('POST', `/api/plans/payments/${paymentId}/sandbox`, { body: { success } });
+export const listInvoices = () => apiRequest<PlanInvoice[]>('GET', '/api/plans/invoices', { cache: 'no-store' });
+
 // The seller's side (permission Plans.Manage): every organization's orders.
 export const listAllOrders = (status?: OrderStatus) =>
   apiRequest<PlanOrder[]>('GET', `/api/plans/admin/orders${status ? `?status=${status}` : ''}`, { cache: 'no-store' });

@@ -9,6 +9,11 @@ import { toPersianDigits } from '../../utils/helpers';
 import {
   cancelOrder,
   createOrder,
+  finishSandboxPayment,
+  getGateway,
+  listInvoices,
+  startPayment,
+  type PlanInvoice,
   getPlanCatalog,
   listMyOrders,
   ORDER_STATUS_LABEL,
@@ -32,6 +37,22 @@ const STATUS: Record<SubscriptionStatus, { tone: 'slate' | 'green' | 'amber' | '
 const money = (value: number) => (value === 0 ? 'رایگان' : `${toPersianDigits(value.toLocaleString('en-US'))} تومان`);
 const limit = (value: number | null, unit: string) => (value === null ? 'نامحدود' : `${toPersianDigits(value.toLocaleString('en-US'))} ${unit}`);
 const MONTHS = [1, 3, 6, 12];
+
+/** A plain printable page of one invoice (the browser's print dialog saves it as a PDF). */
+function printInvoice(i: PlanInvoice) {
+  const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+  const w = window.open('', '_blank', 'width=720,height=800');
+  if (!w) return;
+  const row = (label: string, value: string) => `<tr><td>${esc(label)}</td><td>${esc(value)}</td></tr>`;
+  w.document.write(`<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><title>${esc(i.number)}</title>
+<style>body{font-family:Tahoma,sans-serif;padding:32px}table{border-collapse:collapse;width:100%}td{border:1px solid #cbd5e1;padding:8px}</style></head><body>
+<h2>فاکتور ${esc(i.number)}</h2><table>${row('پلن', i.planName)}${row('مدت', `${toPersianDigits(i.months)} ماه`)}${row('از تاریخ', formatJalaliDay(i.periodStart))}
+${row('تا تاریخ', formatJalaliDay(i.periodEnd))}${row('مبلغ', money(i.subtotal))}${row(`مالیات (${toPersianDigits(i.taxPercent)}٪)`, money(i.tax))}${row('مبلغ قابل پرداخت', money(i.total))}
+${row('نحوه‌ی پرداخت', i.paidBy === 'online' ? 'آنلاین' : 'دستی')}${row('تاریخ صدور', formatJalaliDay(i.issuedAtUtc))}</table></body></html>`);
+  w.document.close();
+  w.focus();
+  w.print();
+}
 const ORDER_TONE = { Pending: 'amber', Approved: 'green', Rejected: 'red', Cancelled: 'slate' } as const;
 
 /**
@@ -45,10 +66,12 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
   const [busy, setBusy] = useState(false);
   const [months, setMonths] = useState(1);
   const [orders, setOrders] = useState<PlanOrder[]>([]);
+  const [invoices, setInvoices] = useState<PlanInvoice[]>([]);
+  const [sandbox, setSandbox] = useState(false);
 
   const load = useCallback(() => {
-    Promise.all([getPlanCatalog(), getSubscription(), listMyOrders()])
-      .then(([p, s, o]) => { setPlans(p); setSub(s); setOrders(o); setError(''); })
+    Promise.all([getPlanCatalog(), getSubscription(), listMyOrders(), listInvoices(), getGateway()])
+      .then(([p, s, o, i, g]) => { setPlans(p); setSub(s); setOrders(o); setInvoices(i); setSandbox(g.sandbox); setError(''); })
       .catch((err) => setError(userErrorMessage(err, 'اطلاعات اشتراک خوانده نشد.')));
   }, []);
   useEffect(load, [load]);
@@ -67,6 +90,22 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
       setError(userErrorMessage(err, 'سفارش ثبت نشد.'));
     } finally {
       setBusy(false);
+    }
+  };
+
+  // The sandbox gateway: a test payment, no real money; the user says whether it succeeded.
+  const pay = async (order: PlanOrder) => {
+    setBusy(true);
+    try {
+      const payment = await startPayment(order.id);
+      const ok = await appConfirm(`درگاه آزمایشی: پرداخت ${money(payment.amount)} موفق باشد؟ (پول واقعی کم نمی‌شود)`, { confirmLabel: 'پرداخت موفق' });
+      await finishSandboxPayment(payment.id, ok);
+      showToast('پرداخت انجام شد و پلن فعال شد.', 'ok');
+    } catch (err) {
+      setError(userErrorMessage(err, 'پرداخت انجام نشد.'));
+    } finally {
+      setBusy(false);
+      load();
     }
   };
 
@@ -180,7 +219,24 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
                 <span>{money(o.total)} (با مالیات {toPersianDigits(o.taxPercent)}٪)</span>
                 <StatusBadge tone={ORDER_TONE[o.status]}>{ORDER_STATUS_LABEL[o.status]}</StatusBadge>
                 {o.decisionNote && <span className="text-slate-500">{o.decisionNote}</span>}
+                {o.status === 'Pending' && canManage && sandbox && <PrimaryButton type="button" disabled={busy} onClick={() => void pay(o)}>پرداخت آنلاین (آزمایشی)</PrimaryButton>}
                 {o.status === 'Pending' && canManage && <SecondaryButton type="button" disabled={busy} onClick={() => void cancel(o)}>لغو سفارش</SecondaryButton>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {invoices.length > 0 && (
+        <div className="space-y-2">
+          <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">فاکتورها</h4>
+          <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            {invoices.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                <b dir="ltr">{i.number}</b>
+                <span>{i.planName} — {toPersianDigits(i.months)} ماه</span>
+                <span>مبلغ {money(i.subtotal)} + مالیات {money(i.tax)} = <b>{money(i.total)}</b></span>
+                <span className="text-slate-500">{formatJalaliDay(i.issuedAtUtc)}</span>
+                <SecondaryButton type="button" onClick={() => printInvoice(i)}>چاپ</SecondaryButton>
               </li>
             ))}
           </ul>
