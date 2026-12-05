@@ -34,6 +34,9 @@ export interface Subscription {
 }
 
 export const getPlanCatalog = () => apiRequest<PlanInfo[]>('GET', '/api/plans/catalog', { cache: 'no-store' });
+export interface PublicPlans { plans: PlanInfo[]; taxPercent: number; contact: string | null }
+/** The plans before signing in (404 where the host does not sell plans). */
+export const getPublicPlans = () => apiRequest<PublicPlans>('GET', '/api/plans/public', { cache: 'no-store' });
 export const getSubscription = () => apiRequest<Subscription>('GET', '/api/plans/subscription', { cache: 'no-store' });
 export const startTrial = () => apiRequest<Subscription>('POST', '/api/plans/subscription/trial');
 

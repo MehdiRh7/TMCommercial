@@ -31,6 +31,7 @@ const ExecutiveDashboardView = lazy(() => import('./components/insights/Executiv
 const GanttView = lazy(() => import('./components/insights/GanttView').then(m => ({ default: m.GanttView })));
 const TeamPerformanceView = lazy(() => import('./components/insights/TeamPerformanceView').then(m => ({ default: m.TeamPerformanceView })));
 const TeamAttentionView = lazy(() => import('./components/insights/TeamAttentionView').then(m => ({ default: m.TeamAttentionView })));
+const SubscriptionPage = lazy(() => import('./components/security/SubscriptionPage').then(m => ({ default: m.SubscriptionPage })));
 const OkrView = lazy(() => import('./components/insights/OkrView').then(m => ({ default: m.OkrView })));
 const TaskPoolView = lazy(() => import('./components/extensions/TaskPoolView').then(m => ({ default: m.TaskPoolView })));
 const ExtensionsInboxView = lazy(() => import('./components/extensions/ExtensionsInboxView').then(m => ({ default: m.ExtensionsInboxView })));
@@ -586,6 +587,7 @@ export default function App() {
       case 'performance': return featureOn(FEATURE.performanceReport);
       case 'attention': return featureOn(FEATURE.escalation);
       case 'okr': return featureOn(FEATURE.okr);
+      case 'subscription': return featureOn(FEATURE.plans);
       default: return true;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1667,7 +1669,7 @@ export default function App() {
 
           {/* Main Content Workspace */}
           <main className="app-main flex-1 w-full lg:w-auto min-w-0">
-        {featureOn(FEATURE.plans) && can(currentUser, 'Membership.Manage') && <SubscriptionBanner />}
+        {featureOn(FEATURE.plans) && can(currentUser, 'Membership.Manage') && <SubscriptionBanner onOpen={() => setActiveTab('subscription')} />}
         
         {/* Error Alert */}
         {pbError && (
@@ -1796,6 +1798,11 @@ export default function App() {
             {activeTab === 'attention' && canOpenSection('attention') && (
               <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
                 <TeamAttentionView tasks={visibleTasks} onOpenTask={handleOpenTaskDetail} refreshKey={reportRefreshKey} />
+              </Suspense>
+            )}
+            {activeTab === 'subscription' && canOpenSection('subscription') && (
+              <Suspense fallback={<PageViewLoader appColorPalette={appColorPalette} />}>
+                <SubscriptionPage can={(permission) => !!currentUser?.permissions?.includes(permission)} />
               </Suspense>
             )}
             {activeTab === 'okr' && canOpenSection('okr') && (

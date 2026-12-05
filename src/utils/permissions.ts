@@ -119,6 +119,11 @@ export function canOpenTab(
     return !!user?.permissions?.includes(own) && can(user, PERMISSIONS.tasksView);
   }
 
+  // «اشتراک و پلن»: whoever sees the plan and usage, and our seller (the server checks it too).
+  if (tab === 'subscription') {
+    return !!user?.permissions?.includes('Membership.View') || !!user?.permissions?.includes('Plans.Manage');
+  }
+
   // «رد پای تغییرات»: whoever may read the audit log (the server checks it too).
   if (tab === 'audit') {
     return !!user?.permissions?.includes('audit_logs.view');

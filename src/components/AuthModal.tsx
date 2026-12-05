@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { BRAND_IFA } from '../config/brand';
 import { IfaCardBlobs, IfaPageBlobs } from './brand/IfaLoginArt';
-import { CalendarDays, KanbanSquare, MessagesSquare, Network, LogIn, KeyRound, User as UserIcon, AlertCircle, X, Loader2, Eye, EyeOff, CheckCircle2, ArrowRight, Mail, RefreshCw, ShieldCheck } from 'lucide-react';
+import { CalendarDays, KanbanSquare, MessagesSquare, Network, LogIn, KeyRound, User as UserIcon, AlertCircle, X, Loader2, Eye, EyeOff, CheckCircle2, ArrowRight, Mail, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
 import { AppTheme } from '../types';
 import { completeLoginPB, confirmPasswordResetPB, loginPB, requestPasswordResetPB, verifyPasswordResetCodePB } from '../services/dataService';
 import { userErrorMessage } from '../utils/errorMessages';
 import { useBranding } from '../utils/branding';
 import { CAPTCHA_ERROR_CODES, LoginCaptcha, NexusApiError, SessionLimitChallenge, SessionLimitError, requestLoginCaptcha } from '../services/nexusApi';
 import { SessionLimitPicker } from './SessionLimitPicker';
+import { PricingPage, usePlansAvailable } from './PricingPage';
 import { MfaCodeStep, SsoButtons, takeSsoResult } from './security/SignInExtras';
 import { completeMfaLogin, completeSsoSignIn, MfaChallenge, MfaRequiredError } from '../services/nexusApi';
 
@@ -49,6 +50,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onOpenResetWithToken,
 }) => {
   const brand = useBranding();
+  const plansAvailable = usePlansAvailable();
+  const [showPricing, setShowPricing] = useState(false);
   // Sign-in and password recovery only: accounts are created by an administrator.
   const [mode, setMode] = useState<'login' | 'forgot'>('login');
   
@@ -499,6 +502,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 )}
               </button>
               <SsoButtons />
+              {plansAvailable && (
+                <button
+                  type="button"
+                  onClick={() => setShowPricing(true)}
+                  className="w-full mt-1 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer flex items-center justify-center gap-2"
+                  data-testid="open-pricing"
+                >
+                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <span>مشاهده‌ی پلن‌ها و خرید</span>
+                </button>
+              )}
             </form>
           ) : (
             /* Forgot Password Form */
@@ -784,6 +798,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </aside>
         )}
       </div>
+      {showPricing && <PricingPage onBack={() => setShowPricing(false)} />}
     </div>
   );
 };

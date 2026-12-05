@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Archive, BarChart3, Calendar, CalendarDays, ClipboardCheck, CornerDownLeft, FileText, Kanban, Keyboard, ListChecks, LockKeyhole,
-  MessageSquare, Plus, Search, Settings, Users, User as UserIcon, Workflow, AlertCircle, LayoutDashboard, GanttChartSquare, History, Gauge, CalendarClock, Hand, TrendingUp, BellRing, Target,
+  MessageSquare, Plus, Search, Settings, Users, User as UserIcon, Workflow, AlertCircle, LayoutDashboard, GanttChartSquare, History, Gauge, CalendarClock, Hand, TrendingUp, BellRing, Target, CreditCard,
 } from 'lucide-react';
 import type { Task } from '../../types';
 import type { ActiveTab } from '../SandwichBar';
@@ -114,6 +114,7 @@ export const CommandPalette: React.FC<{
       ...page('performance', 'گزارش عملکرد', 'performance عملکرد کارکرد به‌موقع دیرکرد زیرمجموعه', TrendingUp),
       ...page('attention', 'نیازمند توجه', 'attention escalation ارجاع هشدار رها شده دیرکرد', BellRing),
       ...page('okr', 'اهداف و نتایج کلیدی', 'okr هدف نتیجه کلیدی استراتژی', Target),
+      ...page('subscription', 'اشتراک و پلن', 'subscription plan اشتراک پلن خرید فاکتور سفارش تمدید', CreditCard),
       ...page('reports', 'گزارشات', 'reports گزارش', BarChart3),
       ...page('audit', 'رد پای تغییرات', 'audit ممیزی تغییرات تاریخچه رویداد', History),
       ...page('timesheets', 'بار کاری', 'workload بار کاری ظرفیت ساعت کار زمان', Users),
