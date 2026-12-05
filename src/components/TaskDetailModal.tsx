@@ -11,6 +11,7 @@ import { TaskExtensionBox } from './extensions/TaskExtensionBox';
 import { PostToPoolButton } from './extensions/PostToPoolButton';
 import { TaskExtrasPanel } from './tasks/TaskExtrasPanel';
 import { TaskPlanningPanel } from './tasks/TaskPlanningPanel';
+import { useCustomStatuses } from './tasks/taskLookups';
 import { Task, TaskComment, TaskLog, TaskStatus, User, STATUSES, PRIORITIES, Attachment, MAX_ATTACHMENT_BYTES, MAX_ATTACHMENT_LABEL } from '../types';
 import { formatToJalali, formatFileSize, toPersianDigits, computeAutoTaskStatus, isCompletionDelayed } from '../utils/helpers';
 import { readFileAsDataUrl } from '../utils/storage';
@@ -257,6 +258,10 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
   const canComment = can(currentUser, PERMISSIONS.tasksComment) && !isSplit;
 
   const statusCfg = STATUSES[currentComputedStatus] || STATUSES.todo;
+  // An organization-defined status (e.g. «در انتظار») shows by its own name; the built-in one is its category.
+  const customStatuses = useCustomStatuses();
+  const customStatusName = task.server?.customStatusId ? customStatuses.find((c) => c.id === task.server?.customStatusId)?.name : undefined;
+  const statusTitle = customStatusName ?? statusCfg.title;
 
   const handleSelectStatus = (newStatus: TaskStatus) => {
     if (!onStatusChange || newStatus === task.status) return;
@@ -535,7 +540,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                     onClick={() => setShowStatusMenu(!showStatusMenu)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer border ${statusCfg.badgeBg} ${statusCfg.badgeText} ${statusCfg.borderColor}`}
                   >
-                    <span>{statusCfg.title}</span>
+                    <span>{statusTitle}</span>
                     <ChevronDown className="w-3.5 h-3.5" />
                   </button>
 
@@ -563,7 +568,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
               ) : (
                 <div className="flex items-center gap-2">
                   <span className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${statusCfg.badgeBg} ${statusCfg.badgeText} ${statusCfg.borderColor}`}>
-                    {statusCfg.title}
+                    {statusTitle}
                   </span>
                   {isAutoStatusTask && (
                     <span className="text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">
