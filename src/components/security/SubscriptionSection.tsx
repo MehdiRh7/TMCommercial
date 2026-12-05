@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, FileText, HardDrive, ReceiptText, Sparkles, Users } from 'lucide-react';
 import { AdminCard, Notice, PrimaryButton, SecondaryButton, StatusBadge, inputClass } from '../admin/AdminUi';
 import { formatJalaliDay } from '../tasks/taskLookups';
 import { appConfirm } from '../../utils/appDialog';
@@ -137,114 +137,137 @@ export const SubscriptionSection: React.FC<{ canManage: boolean }> = ({ canManag
     }
   };
 
+  const accent = { background: 'var(--ifa-yellow)', color: 'var(--ifa-charcoal)' } as const;
+  const planTone = sub?.status === 'ReadOnly' ? 'from-rose-700 to-rose-900' : sub?.status === 'Grace' ? 'from-amber-600 to-amber-800' : 'from-[#363636] to-[#1f1e1c]';
+
   return (
-    <AdminCard className="p-5 sm:p-6 space-y-5">
-      <div>
-        <h3 className="text-base font-extrabold text-slate-900 dark:text-white">اشتراک و پلن</h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed max-w-2xl">
-          پلن سازمان تعیین می‌کند چه قابلیت‌هایی در دسترس است و سقف کاربر و فضا چقدر باشد. پرداخت آنلاین به‌زودی اضافه می‌شود؛ فعلاً پلن را مدیر فعال می‌کند.
-        </p>
-      </div>
+    <div className="space-y-6">
       {error && <Notice type="error">{error}</Notice>}
 
-      {sub && (
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-extrabold text-slate-800 dark:text-slate-100">{sub.planName ?? 'بدون پلن'}</span>
-            <StatusBadge tone={STATUS[sub.status].tone}>{STATUS[sub.status].label}</StatusBadge>
-            {sub.validUntil && (
-              <span className="text-xs text-slate-500">
+      {/* The plan the organization has now */}
+      <section className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white bg-gradient-to-l ${planTone}`}>
+        <div aria-hidden="true" className="absolute -top-16 -left-12 w-56 h-56 rounded-full opacity-90" style={{ background: 'var(--ifa-yellow)', borderRadius: '48% 52% 62% 38% / 52% 44% 56% 48%' }} />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-2">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-white/70"><Sparkles className="w-4 h-4" style={{ color: 'var(--ifa-yellow)' }} />اشتراک و پلن</p>
+            <h2 className="text-2xl sm:text-3xl font-black">{sub?.planName ?? 'بدون پلن'}</h2>
+            {sub && <StatusBadge tone={STATUS[sub.status].tone}>{STATUS[sub.status].label}</StatusBadge>}
+            {sub?.validUntil && (
+              <p className="text-sm text-white/80">
                 اعتبار تا {formatJalaliDay(sub.validUntil)}
-                {sub.daysLeft !== null && sub.daysLeft >= 0 ? ` (${toPersianDigits(sub.daysLeft)} روز مانده)` : ''}
-              </span>
+                {sub.daysLeft !== null && sub.daysLeft >= 0 ? ` — ${toPersianDigits(sub.daysLeft)} روز مانده` : ''}
+              </p>
             )}
           </div>
-          {sub.status === 'Grace' && <Notice type="info">اشتراک تمام شده و تا {formatJalaliDay(sub.graceEndsOn)} مهلت دارید؛ بعد از آن سازمان فقط‌خواندنی می‌شود. پلن را تمدید کنید.</Notice>}
-          {sub.status === 'ReadOnly' && <Notice type="error">اشتراک تمام شده است. اطلاعات قابل مشاهده است ولی تغییر فعالیت‌ها ممکن نیست؛ برای ادامه پلن را تمدید کنید.</Notice>}
-          {sub.status === 'Trial' && <Notice type="info">در دوره‌ی آزمایشی همه‌ی قابلیت‌ها فعال است. پیش از پایان دوره یک پلن انتخاب کنید.</Notice>}
+          {canManage && sub?.trialAvailable && (
+            <button type="button" disabled={busy} onClick={() => void startTrial()} className="h-11 px-5 rounded-xl text-sm font-extrabold cursor-pointer shadow-lg disabled:opacity-60" style={accent}>
+              شروع دوره‌ی آزمایشی ۱۴ روزه
+            </button>
+          )}
         </div>
-      )}
+      </section>
+      {sub?.status === 'Grace' && <Notice type="info">اشتراک تمام شده و تا {formatJalaliDay(sub.graceEndsOn)} مهلت دارید؛ بعد از آن سازمان فقط‌خواندنی می‌شود. پلن را تمدید کنید.</Notice>}
+      {sub?.status === 'ReadOnly' && <Notice type="error">اشتراک تمام شده است. اطلاعات قابل مشاهده است ولی تغییر فعالیت‌ها ممکن نیست؛ برای ادامه پلن را تمدید کنید.</Notice>}
+      {sub?.status === 'Trial' && <Notice type="info">در دوره‌ی آزمایشی همه‌ی قابلیت‌ها فعال است. پیش از پایان دوره یک پلن انتخاب کنید.</Notice>}
 
-      {canManage && (
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-300">
-            مدت
-            <select className={`${inputClass} !w-auto !py-1.5`} value={months} onChange={(e) => setMonths(Number(e.target.value))}>
-              {MONTHS.map((m) => <option key={m} value={m}>{toPersianDigits(m)} ماه</option>)}
-            </select>
-          </label>
-          {sub?.trialAvailable && <SecondaryButton type="button" disabled={busy} onClick={() => void startTrial()}>شروع دوره‌ی آزمایشی ۱۴ روزه</SecondaryButton>}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {plans.map((plan) => {
-          const current = sub?.planCode === plan.code && !sub.isTrial;
-          return (
-            <div key={plan.id} className={`flex flex-col gap-3 p-4 rounded-2xl border ${current ? 'border-indigo-400 bg-indigo-50/40 dark:bg-indigo-950/20' : 'border-slate-200 dark:border-slate-700'}`}>
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">{plan.name}</h4>
-                  {current && <StatusBadge tone="indigo">پلن فعلی</StatusBadge>}
-                </div>
-                {plan.description && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">{plan.description}</p>}
-              </div>
-              <div className="text-xs text-slate-600 dark:text-slate-300 space-y-0.5">
-                <div><b className="text-base text-slate-900 dark:text-white">{money(plan.monthlyPrice)}</b> / ماه</div>
-                <div>سالانه: {money(plan.yearlyPrice)}</div>
-              </div>
-              <ul className="text-xs text-slate-700 dark:text-slate-200 space-y-1">
-                <li>کاربر: {limit(plan.maxUsers, 'نفر')}</li>
-                <li>فضای فایل: {limit(plan.maxStorageMb === null ? null : Math.round(plan.maxStorageMb / 1024), 'گیگابایت')}</li>
-                {plan.features.length === 0 && <li className="text-slate-400">بدون قابلیت‌های ویژه</li>}
-                {plan.features.map((f) => (
-                  <li key={f} className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />{PLAN_FEATURE_TITLES[f] ?? f}</li>
-                ))}
-              </ul>
-              {canManage && (
-                <PrimaryButton type="button" disabled={busy || hasOpenOrder} onClick={() => void choose(plan)} className="mt-auto">
-                  {current ? 'سفارش تمدید' : 'سفارش این پلن'}
-                </PrimaryButton>
-              )}
+      {/* The plans */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-black text-slate-900 dark:text-white">پلن‌ها</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">پلن و مدت را انتخاب کنید؛ سفارش ثبت و با پرداخت، پلن فعال می‌شود.</p>
+          </div>
+          {canManage && (
+            <div className="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800" role="group" aria-label="مدت">
+              {MONTHS.map((m) => (
+                <button key={m} type="button" aria-pressed={months === m} onClick={() => setMonths(m)}
+                  className={`px-4 h-9 rounded-xl text-xs font-bold cursor-pointer transition-colors ${months === m ? 'text-white shadow' : 'text-slate-600 dark:text-slate-300'}`}
+                  style={months === m ? { background: 'var(--ifa-charcoal)' } : undefined}>
+                  {toPersianDigits(m)} ماه
+                </button>
+              ))}
             </div>
-          );
-        })}
-      </div>
+          )}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {plans.map((plan) => {
+            const current = sub?.planCode === plan.code && !sub.isTrial;
+            return (
+              <article key={plan.id} className={`relative flex flex-col gap-4 p-5 rounded-3xl bg-white dark:bg-slate-900 border-2 transition-shadow hover:shadow-lg ${current ? '' : 'border-slate-200 dark:border-slate-700'}`}
+                style={current ? { borderColor: 'var(--ifa-yellow)' } : undefined}>
+                {current && <span className="absolute -top-3 right-5 px-3 py-1 rounded-full text-[11px] font-black" style={accent}>پلن فعلی</span>}
+                <div>
+                  <h4 className="text-lg font-black text-slate-900 dark:text-white">{plan.name}</h4>
+                  {plan.description && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed min-h-[2.5rem]">{plan.description}</p>}
+                </div>
+                <div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-2xl font-black tabular-nums text-slate-900 dark:text-white">{money(plan.monthlyPrice)}</span>
+                    <span className="text-xs text-slate-500">/ ماه</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-0.5">سالانه: {money(plan.yearlyPrice)}</p>
+                </div>
+                <ul className="text-xs text-slate-700 dark:text-slate-200 space-y-2">
+                  <li className="flex items-center gap-2"><Users className="w-4 h-4 text-slate-400 shrink-0" />{limit(plan.maxUsers, 'کاربر')}</li>
+                  <li className="flex items-center gap-2"><HardDrive className="w-4 h-4 text-slate-400 shrink-0" />{limit(plan.maxStorageMb === null ? null : Math.round(plan.maxStorageMb / 1024), 'گیگابایت فضا')}</li>
+                  {plan.features.length === 0 && <li className="text-slate-400 ps-6">بدون قابلیت‌های ویژه</li>}
+                  {plan.features.map((f) => (
+                    <li key={f} className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0" />{PLAN_FEATURE_TITLES[f] ?? f}</li>
+                  ))}
+                </ul>
+                {canManage && (
+                  <button type="button" disabled={busy || hasOpenOrder} onClick={() => void choose(plan)}
+                    className="mt-auto h-11 rounded-xl text-sm font-extrabold cursor-pointer transition disabled:opacity-50 hover:brightness-105" style={accent}>
+                    {current ? 'سفارش تمدید' : 'سفارش این پلن'}
+                  </button>
+                )}
+              </article>
+            );
+          })}
+        </div>
+        {hasOpenOrder && <p className="text-xs text-amber-700 dark:text-amber-400">یک سفارش باز دارید؛ پس از نتیجه‌ی آن می‌توانید سفارش تازه بدهید.</p>}
+      </section>
 
       {orders.length > 0 && (
-        <div className="space-y-2">
-          <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">سفارش‌ها</h4>
-          <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+        <AdminCard className="p-5 space-y-3">
+          <h3 className="flex items-center gap-2 text-base font-black text-slate-900 dark:text-white"><ReceiptText className="w-5 h-5 text-slate-400" />سفارش‌ها</h3>
+          <ul className="space-y-2">
             {orders.map((o) => (
-              <li key={o.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-                <b>{o.planName}</b>
+              <li key={o.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+                <b className="text-sm">{o.planName}</b>
                 <span>{toPersianDigits(o.months)} ماه</span>
-                <span>{money(o.total)} (با مالیات {toPersianDigits(o.taxPercent)}٪{o.credit > 0 ? `، پس از کسر ${money(o.credit)}` : ''})</span>
+                <span className="font-bold">{money(o.total)}</span>
+                <span className="text-slate-500">با مالیات {toPersianDigits(o.taxPercent)}٪{o.credit > 0 ? `، پس از کسر ${money(o.credit)}` : ''}</span>
                 <StatusBadge tone={ORDER_TONE[o.status]}>{ORDER_STATUS_LABEL[o.status]}</StatusBadge>
                 {o.decisionNote && <span className="text-slate-500">{o.decisionNote}</span>}
-                {o.status === 'Pending' && canManage && sandbox && <PrimaryButton type="button" disabled={busy} onClick={() => void pay(o)}>پرداخت آنلاین (آزمایشی)</PrimaryButton>}
-                {o.status === 'Pending' && canManage && <SecondaryButton type="button" disabled={busy} onClick={() => void cancel(o)}>لغو سفارش</SecondaryButton>}
+                {o.status === 'Pending' && canManage && (
+                  <span className="flex gap-2 ms-auto">
+                    {sandbox && <PrimaryButton type="button" disabled={busy} onClick={() => void pay(o)}>پرداخت آنلاین (آزمایشی)</PrimaryButton>}
+                    <SecondaryButton type="button" disabled={busy} onClick={() => void cancel(o)}>لغو سفارش</SecondaryButton>
+                  </span>
+                )}
               </li>
             ))}
           </ul>
-        </div>
+        </AdminCard>
       )}
+
       {invoices.length > 0 && (
-        <div className="space-y-2">
-          <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">فاکتورها</h4>
-          <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+        <AdminCard className="p-5 space-y-3">
+          <h3 className="flex items-center gap-2 text-base font-black text-slate-900 dark:text-white"><FileText className="w-5 h-5 text-slate-400" />فاکتورها</h3>
+          <ul className="space-y-2">
             {invoices.map((i) => (
-              <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-                <b dir="ltr">{i.number}</b>
+              <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+                <b dir="ltr" className="text-sm">{i.number}</b>
                 <span>{i.planName} — {toPersianDigits(i.months)} ماه</span>
                 <span>مبلغ {money(i.subtotal)}{i.credit > 0 ? ` − ${money(i.credit)}` : ''} + مالیات {money(i.tax)} = <b>{money(i.total)}</b></span>
                 <span className="text-slate-500">{formatJalaliDay(i.issuedAtUtc)}</span>
-                <SecondaryButton type="button" onClick={() => printInvoice(i)}>چاپ</SecondaryButton>
+                <SecondaryButton type="button" className="ms-auto" onClick={() => printInvoice(i)}>چاپ</SecondaryButton>
               </li>
             ))}
           </ul>
-        </div>
+        </AdminCard>
       )}
-    </AdminCard>
+    </div>
   );
 };

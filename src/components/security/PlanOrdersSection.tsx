@@ -6,7 +6,7 @@ import { userErrorMessage } from '../../utils/errorMessages';
 import { toPersianDigits } from '../../utils/helpers';
 import { printInvoice, money } from './SubscriptionSection';
 import { formatJalaliDay } from '../tasks/taskLookups';
-import { approveOrder, listAllInvoices, listAllOrders, ORDER_STATUS_LABEL, rejectOrder, type PlanInvoice, type PlanOrder } from '../../services/plansApi';
+import { approveOrder, listAllInvoices, listAllOrders, listLeads, markLeadHandled, ORDER_STATUS_LABEL, rejectOrder, type PlanInvoice, type PlanLead, type PlanOrder } from '../../services/plansApi';
 
 const TONE = { Pending: 'amber', Approved: 'green', Rejected: 'red', Cancelled: 'slate' } as const;
 
@@ -16,10 +16,11 @@ export const PlanOrdersSection: React.FC = () => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [invoices, setInvoices] = useState<PlanInvoice[]>([]);
+  const [leads, setLeads] = useState<PlanLead[]>([]);
 
   const load = useCallback(() => {
-    Promise.all([listAllOrders(), listAllInvoices()])
-      .then(([o, i]) => { setOrders(o); setInvoices(i); setError(''); })
+    Promise.all([listAllOrders(), listAllInvoices(), listLeads()])
+      .then(([o, i, l]) => { setOrders(o); setInvoices(i); setLeads(l); setError(''); })
       .catch((err) => setError(userErrorMessage(err, 'سفارش‌ها خوانده نشد.')));
   }, []);
   useEffect(load, [load]);
@@ -50,6 +51,23 @@ export const PlanOrdersSection: React.FC = () => {
 
   return (
     <AdminCard className="p-5 sm:p-6 space-y-4">
+      <h3 className="text-base font-extrabold text-slate-900 dark:text-white">درخواست‌های خرید از صفحه‌ی پلن‌ها</h3>
+      {leads.length === 0 && <p className="text-xs text-slate-500">درخواستی نرسیده است.</p>}
+      <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+        {leads.map((l) => (
+          <li key={l.id} className={`flex flex-wrap items-center gap-x-3 gap-y-1 py-2 ${l.handled ? 'opacity-50' : ''}`}>
+            <b>{l.organization}</b>
+            <span>{l.contactName}</span>
+            <span dir="ltr">{l.phone}</span>
+            {l.email && <span dir="ltr">{l.email}</span>}
+            {l.planCode && <span>پلن: {l.planCode}</span>}
+            {l.wantsTrial && <StatusBadge tone="indigo">آزمایشی</StatusBadge>}
+            {l.note && <span className="text-slate-500">{l.note}</span>}
+            <span className="text-slate-400">{formatJalaliDay(l.createdAtUtc)}</span>
+            {!l.handled && <SecondaryButton type="button" disabled={busy} className="ms-auto" onClick={() => void run(() => markLeadHandled(l.id), 'ثبت شد.', 'ثبت نشد.')}>رسیدگی شد</SecondaryButton>}
+          </li>
+        ))}
+      </ul>
       <h3 className="text-base font-extrabold text-slate-900 dark:text-white">سفارش‌ها و فاکتورها</h3>
       {error && <Notice type="error">{error}</Notice>}
       {orders.length === 0 && <p className="text-xs text-slate-500">سفارشی ثبت نشده است.</p>}

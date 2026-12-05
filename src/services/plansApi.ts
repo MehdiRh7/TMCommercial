@@ -36,7 +36,13 @@ export interface Subscription {
 export const getPlanCatalog = () => apiRequest<PlanInfo[]>('GET', '/api/plans/catalog', { cache: 'no-store' });
 export interface PublicPlans { plans: PlanInfo[]; taxPercent: number; contact: string | null }
 /** The plans before signing in (404 where the host does not sell plans). */
-export const getPublicPlans = () => apiRequest<PublicPlans>('GET', '/api/plans/public', { cache: 'no-store' });
+export const getPublicPlans = () => apiRequest<PublicPlans>('GET', '/api/plans/public', { cache: 'no-store', auth: false });
+export interface LeadInput { organization: string; contactName: string; phone: string; email?: string; planCode?: string; wantsTrial: boolean; note?: string }
+/** A visitor asks to buy or try a plan (no sign-in). */
+export const sendPlanRequest = (input: LeadInput) => apiRequest<void>('POST', '/api/plans/public/leads', { body: input, auth: false });
+export interface PlanLead extends LeadInput { id: string; createdAtUtc: string; handled: boolean }
+export const listLeads = () => apiRequest<PlanLead[]>('GET', '/api/plans/admin/leads', { cache: 'no-store' });
+export const markLeadHandled = (id: string) => apiRequest<void>('POST', `/api/plans/admin/leads/${id}/handled`);
 export const getSubscription = () => apiRequest<Subscription>('GET', '/api/plans/subscription', { cache: 'no-store' });
 export const startTrial = () => apiRequest<Subscription>('POST', '/api/plans/subscription/trial');
 

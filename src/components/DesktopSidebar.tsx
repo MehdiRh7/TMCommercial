@@ -77,7 +77,6 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     { tab: 'performance', label: 'گزارش عملکرد', icon: TrendingUp },
     { tab: 'attention', label: 'نیازمند توجه', icon: BellRing },
     { tab: 'okr', label: 'اهداف و نتایج', icon: Target },
-    { tab: 'subscription', label: 'اشتراک و پلن', icon: CreditCard },
     { tab: 'reports', label: 'گزارشات', icon: BarChart3 },
     { tab: 'audit', label: 'رد پای تغییرات', icon: History },
     { tab: 'timesheets', label: 'بار کاری', icon: Users },
@@ -86,6 +85,8 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
     { tab: 'substitution', label: 'کارتابل جانشینی', icon: UserCog },
     { tab: 'unplaced', label: 'افراد بدون پست', icon: UserX },
   ].filter((item) => canOpenTab(item.tab as ActiveTab)) as NavItem[];
+  // «حساب»: the plan and invoices come before the settings, only for whoever may see them.
+  const showPlan = canOpenTab('subscription' as ActiveTab);
 
   const progress = totalTasks > 0 ? Math.min(100, Math.round((completedTasks / totalTasks) * 100)) : 0;
 
@@ -169,6 +170,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           {work.map(item)}
 
           <p className="px-3 pt-4 pb-2 text-[11px] font-bold text-slate-400 dark:text-slate-500">حساب</p>
+          {showPlan && item({ tab: 'subscription', label: 'اشتراک و پلن', icon: CreditCard })}
           {item({ tab: 'settings', label: 'تنظیمات و پروفایل', icon: Settings })}
           {currentUser && onLogout && (
             <button
