@@ -230,7 +230,7 @@ export const OverdueTasksView: React.FC<OverdueTasksViewProps> = ({
     }> = [];
 
     tasks.forEach((task) => {
-      if (task.status === 'completed' || task.status === 'paused') {
+      if (task.status === 'completed' || task.status === 'paused' || task.status === 'pending') {
         return;
       }
 

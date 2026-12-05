@@ -1,6 +1,6 @@
 import { scopeReport, useActivePost } from '../utils/activePost';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, FileSpreadsheet, FileDown, Printer, Eye, FilterX, Loader2, Repeat, FolderKanban, AlertCircle, Tag, ListChecks, Clock, Play, Pause, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { BarChart3, FileSpreadsheet, FileDown, Printer, Eye, FilterX, Loader2, Repeat, FolderKanban, AlertCircle, Tag, ListChecks, Clock, Play, Pause, Hourglass, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { Task, TaskStatus, STATUSES, PRIORITIES } from '../types';
 import { AdminCard, AdminDialog, Field, Notice, Pagination, SecondaryButton, StatusBadge, inputClass } from './admin/AdminUi';
 import { toPersianDigits } from '../utils/helpers';
@@ -14,7 +14,7 @@ import {
   REPORT_TYPE_TITLES, ReportPeriod, ReportPersonRole, ReportScope, ReportTaskType, TaskReport, TaskReportFilters, TaskReportRow, getTaskReport,
 } from '../services/taskReportApi';
 
-const STATUS_KEYS: TaskStatus[] = ['todo', 'in_progress', 'paused', 'completed'];
+const STATUS_KEYS: TaskStatus[] = ['todo', 'in_progress', 'paused', 'pending', 'completed'];
 const RELATION_TITLES = { self: 'خودم', direct: 'زیردست مستقیم', indirect: 'زیرمجموعه', all: '' } as const;
 
 const people = (list: TaskReportRow['responsible']) => list.map((p) => p.displayName).join('، ');
@@ -359,6 +359,7 @@ export const ReportsView: React.FC<{
           <SummaryCard label="شروع نشده" value={s.todo} theme="slate" icon={Clock} active={filters.status === 'todo' && !onlyOverdue} onClick={() => { setOnlyOverdue(false); set({ status: 'todo' }); }} />
           <SummaryCard label="درحال اجرا" value={s.inProgress} theme="blue" icon={Play} active={filters.status === 'in_progress' && !onlyOverdue} onClick={() => { setOnlyOverdue(false); set({ status: 'in_progress' }); }} />
           <SummaryCard label="متوقف" value={s.paused} theme="amber" icon={Pause} active={filters.status === 'paused' && !onlyOverdue} onClick={() => { setOnlyOverdue(false); set({ status: 'paused' }); }} />
+          {!!s.pending && <SummaryCard label="در انتظار" value={s.pending} theme="rose" icon={Hourglass} active={filters.status === 'pending' && !onlyOverdue} onClick={() => { setOnlyOverdue(false); set({ status: 'pending' }); }} />}
           <SummaryCard label="خاتمه یافته" value={s.completed} theme="emerald" icon={CheckCircle2} active={filters.status === 'completed' && !onlyOverdue} onClick={() => { setOnlyOverdue(false); set({ status: 'completed' }); }} />
           <SummaryCard label="موعد گذشته" value={s.overdue} theme="rose" icon={AlertTriangle} active={onlyOverdue} onClick={() => { setOnlyOverdue((v) => !v); set({ status: undefined }); setPage(1); }} />
         </div>
@@ -387,7 +388,7 @@ export const ReportsView: React.FC<{
           <ChartGrid>
             <ReportDoughnut title="وضعیت فعالیت‌ها" subtitle={`${toPersianDigits(rows.length)} فعالیت در گزارش`}
               data={[
-                ...STATUS_KEYS.map((st) => ({ label: STATUSES[st].title, value: rows.filter((r) => r.status === st).length, color: { todo: '#94a3b8', in_progress: '#3b82f6', paused: '#f59e0b', completed: '#10b981' }[st] })),
+                ...STATUS_KEYS.map((st) => ({ label: STATUSES[st].title, value: rows.filter((r) => r.status === st).length, color: { todo: '#94a3b8', in_progress: '#3b82f6', paused: '#f59e0b', pending: '#e11d48', completed: '#10b981' }[st] })),
               ]} />
             <ReportBar title="تعداد فعالیت‌ها بر اساس مسئول انجام" subtitle="۱۰ نفر اول"
               data={countBy<TaskReportRow>(rows, (r) => (r.responsible.length ? r.responsible.map((p) => p.displayName) : '—'))} />

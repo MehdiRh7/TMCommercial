@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Ban, CheckSquare, Link2, ListChecks, Loader2, Plus, Search, Square, Trash2, X } from 'lucide-react';
+import { useFeature, FEATURE } from '../../services/editionApi';
 import type { Task } from '../../types';
 import { STATUSES } from '../../types';
 import { inputClass } from '../admin/AdminUi';
@@ -27,6 +28,7 @@ export const TaskPlanningPanel: React.FC<{ task: Task; canEdit: boolean; onTaskC
   const [planning, setPlanning] = useState<TaskPlanning | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const pendingOn = useFeature(FEATURE.pendingStatus);
 
   const load = useCallback(() => {
     getTaskPlanning(task.id)
@@ -75,6 +77,7 @@ export const TaskPlanningPanel: React.FC<{ task: Task; canEdit: boolean; onTaskC
       {error && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
 
       <BlockerRow
+        pendingOn={pendingOn}
         reason={planning.blockedReason}
         canEdit={canEdit}
         busy={busy}
@@ -170,7 +173,7 @@ const BriefRow: React.FC<{ brief: TaskBrief; onRemove?: () => void; disabled?: b
   );
 };
 
-const BlockerRow: React.FC<{ reason: string | null; canEdit: boolean; busy: boolean; onSave: (reason: string | null) => Promise<boolean> }> = ({ reason, canEdit, busy, onSave }) => {
+const BlockerRow: React.FC<{ reason: string | null; canEdit: boolean; busy: boolean; pendingOn?: boolean; onSave: (reason: string | null) => Promise<boolean> }> = ({ reason, canEdit, busy, pendingOn, onSave }) => {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(reason || '');
   useEffect(() => setText(reason || ''), [reason]);
@@ -184,6 +187,7 @@ const BlockerRow: React.FC<{ reason: string | null; canEdit: boolean; busy: bool
         <input id="task-blocker" className={inputClass} value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="چه چیزی جلوی پیشرفت این فعالیت را گرفته است؟" autoFocus />
         <button type="submit" disabled={busy} className="px-3 rounded-xl bg-indigo-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50">ذخیره</button>
         <button type="button" onClick={() => { setText(reason || ''); setEditing(false); }} className="px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold cursor-pointer">انصراف</button>
+        {pendingOn && <span className="sr-only">با ثبت مانع، فعالیت در وضعیت «در انتظار» قرار می‌گیرد.</span>}
       </form>
     );
   }
@@ -191,7 +195,7 @@ const BlockerRow: React.FC<{ reason: string | null; canEdit: boolean; busy: bool
   return (
     <div className={`flex items-start gap-2 p-2.5 rounded-xl border text-xs ${reason ? 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-200' : 'border-dashed border-slate-200 dark:border-slate-700 text-slate-400'}`}>
       <Ban className="w-4 h-4 shrink-0 mt-0.5" />
-      <span className="flex-1 leading-relaxed">{reason ? <><b>مانع: </b>{reason}</> : 'مانعی ثبت نشده است.'}</span>
+      <span className="flex-1 leading-relaxed">{reason ? <><b>مانع: </b>{reason}</> : 'مانعی ثبت نشده است.'}{pendingOn && <span className="block mt-0.5 text-[11px] opacity-80">تا وقتی مانع هست، فعالیت در وضعیت «در انتظار» می‌ماند.</span>}</span>
       {canEdit && (
         <span className="flex gap-2 shrink-0">
           <button type="button" onClick={() => setEditing(true)} className="font-bold underline cursor-pointer">{reason ? 'ویرایش' : 'ثبت مانع'}</button>

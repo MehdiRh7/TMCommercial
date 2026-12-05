@@ -78,6 +78,8 @@ export interface TaskReportSummary {
   normal: number;
   project: number;
   recurring: number;
+  /** «در انتظار»; absent from a server that has no such status. */
+  pending?: number;
 }
 
 export interface TaskReport { summary: TaskReportSummary; rows: TaskReportRow[]; truncated: boolean }

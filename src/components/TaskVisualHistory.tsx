@@ -17,9 +17,11 @@ const META: Record<Stage, { title: string; color: string; Icon: React.ElementTyp
   review: { title: 'بازبینی', color: '#6366f1', Icon: Search },
   completed: { title: STATUSES.completed.title, color: '#10b981', Icon: Check },
   paused: { title: STATUSES.paused.title, color: '#a855f7', Icon: Pause },
+  pending: { title: STATUSES.pending.title, color: '#e11d48', Icon: Pause },
 };
 const STAGE_KEYS: TaskStatus[] = ['todo', 'in_progress', 'paused', 'completed'];
-const stageByTitle = (t: string): Stage | undefined => STAGE_KEYS.find((k) => STATUSES[k].title === t);
+// «در انتظار» is a held status like «متوقف»: the flow draws it on the same branch.
+const stageByTitle = (t: string): Stage | undefined => t === STATUSES.pending.title ? 'paused' : STAGE_KEYS.find((k) => STATUSES[k].title === t);
 
 const fmtDuration = (ms: number) => {
   const m = Math.floor(ms / 60000);
@@ -52,7 +54,8 @@ const isCreate = (l: TaskLog) => l.serverAction === 'Task created' || l.action.i
 
 interface Entry { stage: Stage; at: number; by: string; owner: string; why: string }
 
-export const TaskVisualHistory: React.FC<{ logs: TaskLog[]; currentStatus?: TaskStatus; createdAt?: string; creatorName?: string; dueDate?: string }> = ({ logs: rawLogs, currentStatus, createdAt, creatorName, dueDate }) => {
+export const TaskVisualHistory: React.FC<{ logs: TaskLog[]; currentStatus?: TaskStatus; createdAt?: string; creatorName?: string; dueDate?: string }> = ({ logs: rawLogs, currentStatus: rawCurrentStatus, createdAt, creatorName, dueDate }) => {
+  const currentStatus: TaskStatus | undefined = rawCurrentStatus === 'pending' ? 'paused' : rawCurrentStatus;
   // A task nobody has acted on has no log yet: show its start as the one event so the map is never empty.
   const logs = useMemo<TaskLog[]>(
     () => (rawLogs.length > 0 ? rawLogs : [{
@@ -97,7 +100,7 @@ export const TaskVisualHistory: React.FC<{ logs: TaskLog[]; currentStatus?: Task
     if (currentStatus && lastEntry && lastEntry.stage !== 'review' && lastEntry.stage !== currentStatus) current = currentStatus;
     const done = current === 'completed';
 
-    const spent: Record<Stage, number> = { todo: 0, in_progress: 0, review: 0, completed: 0, paused: 0 };
+    const spent: Record<Stage, number> = { todo: 0, in_progress: 0, review: 0, completed: 0, paused: 0, pending: 0 };
     const first: Partial<Record<Stage, Entry>> = {};
     const edges = new Map<string, number>();
     entries.forEach((en, i) => {

@@ -215,6 +215,7 @@ export function summarize(rows: TaskReportRow[]): TaskReport['summary'] {
     normal: count((r) => r.type === 'normal'),
     project: count((r) => r.type === 'project'),
     recurring: count((r) => r.type === 'recurring'),
+    pending: count((r) => r.status === 'pending'),
   };
 }
 

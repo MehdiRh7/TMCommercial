@@ -30,7 +30,7 @@ interface TaskListViewProps {
 
 const SYSTEM_TAGS = new Set(['تکرارشونده', 'تکرار', 'فعالیت تکرارشونده']);
 
-const STATUS_DOT: Record<string, string> = { todo: 'bg-slate-400', in_progress: 'bg-blue-500', paused: 'bg-amber-500', completed: 'bg-emerald-500' };
+const STATUS_DOT: Record<string, string> = { todo: 'bg-slate-400', in_progress: 'bg-blue-500', paused: 'bg-amber-500', pending: 'bg-rose-500', completed: 'bg-emerald-500' };
 const PRIORITY_DOT: Record<string, string> = { high: 'bg-rose-500', medium: 'bg-amber-400', low: 'bg-emerald-500' };
 
 /** «بدون گروه‌بندی»: the tasks as numbered rows, newest change first, one page at a time. A row opens the task. */

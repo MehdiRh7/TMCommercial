@@ -837,12 +837,14 @@ const STATUS_TO_API: Record<TaskStatus, string> = {
   todo: 'Todo',
   in_progress: 'InProgress',
   paused: 'Paused',
+  pending: 'Pending',
   completed: 'Completed',
 };
 const STATUS_FROM_API: Record<string, TaskStatus> = {
   Todo: 'todo',
   InProgress: 'in_progress',
   Paused: 'paused',
+  Pending: 'pending',
   Completed: 'completed',
 };
 

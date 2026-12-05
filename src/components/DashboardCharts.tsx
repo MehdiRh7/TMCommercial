@@ -54,7 +54,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
 
   // Active tasks count for toggle button
   const activeTasksCount = useMemo(() => {
-    return tasks.filter((t) => t.status !== 'completed' && t.status !== 'paused').length;
+    return tasks.filter((t) => t.status !== 'completed' && t.status !== 'paused' && t.status !== 'pending').length;
   }, [tasks]);
 
   // Helper to check current user's task permissions
@@ -226,7 +226,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
     >();
 
     tasks.forEach((t) => {
-      if (assigneeScope === 'active' && (t.status === 'completed' || t.status === 'paused')) {
+      if (assigneeScope === 'active' && (t.status === 'completed' || t.status === 'paused' || t.status === 'pending')) {
         return;
       }
 

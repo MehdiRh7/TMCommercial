@@ -4,7 +4,7 @@ import { ProgressiveTaskCardList } from './ProgressiveTaskCardList';
 import { toPersianDigits } from '../utils/helpers';
 import { Plus, ChevronDown, Move } from 'lucide-react';
 
-const DOT: Record<TaskStatus, string> = { todo: 'bg-slate-400', in_progress: 'bg-blue-500', paused: 'bg-amber-500', completed: 'bg-emerald-500' };
+const DOT: Record<TaskStatus, string> = { todo: 'bg-slate-400', in_progress: 'bg-blue-500', paused: 'bg-amber-500', pending: 'bg-rose-500', completed: 'bg-emerald-500' };
 import { can, PERMISSIONS } from '../utils/permissions';
 
 interface KanbanColumnProps {
@@ -20,8 +20,6 @@ interface KanbanColumnProps {
   onOpenProjectDetails?: (task: Task) => void;
   onToggleSubTask?: (taskId: string, subTaskId: string) => void;
   showDetails?: boolean;
-  /** A column of a custom status (e.g. «در انتظار») shown under its own name; its tasks are of `status`'s category. */
-  title?: string;
   /** Tasks cannot be dropped here (the status needs something the drop cannot give, like a blocker). */
   noDrop?: boolean;
 }
@@ -39,7 +37,6 @@ const KanbanColumnBase: React.FC<KanbanColumnProps> = ({
   onOpenProjectDetails,
   onToggleSubTask,
   showDetails = true,
-  title,
   noDrop = false,
 }) => {
   // Columns start open (the board is the main screen); the header closes one.
@@ -47,12 +44,13 @@ const KanbanColumnBase: React.FC<KanbanColumnProps> = ({
   const canCreate = can(currentUser, PERMISSIONS.tasksCreate);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
 
-  const cfg = title ? { ...STATUSES[status], title } : STATUSES[status];
+  const cfg = STATUSES[status];
 
   const dragHighlightStyles: Record<TaskStatus, string> = {
     todo: 'border-indigo-500 ring-4 ring-indigo-400/50 bg-indigo-50/70 dark:bg-indigo-950/50 shadow-xl scale-[1.01]',
     in_progress: 'border-blue-500 ring-4 ring-blue-400/50 bg-blue-50/70 dark:bg-blue-950/50 shadow-xl scale-[1.01]',
     paused: 'border-amber-500 ring-4 ring-amber-400/50 bg-amber-50/70 dark:bg-amber-950/50 shadow-xl scale-[1.01]',
+    pending: 'border-rose-500 ring-4 ring-rose-400/50 bg-rose-50/70 dark:bg-rose-950/50 shadow-xl scale-[1.01]',
     completed: 'border-emerald-500 ring-4 ring-emerald-400/50 bg-emerald-50/70 dark:bg-emerald-950/50 shadow-xl scale-[1.01]',
   };
 

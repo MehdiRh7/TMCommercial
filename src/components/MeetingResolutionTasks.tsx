@@ -9,10 +9,11 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   todo: { label: 'شروع نشده', cls: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' },
   in_progress: { label: 'درحال اجرا', cls: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800' },
   paused: { label: 'متوقف', cls: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800' },
+  pending: { label: 'در انتظار', cls: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800' },
   completed: { label: 'خاتمه یافته', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800' },
 };
 // The server names statuses in PascalCase (Todo, InProgress...), the app in snake_case.
-const normalize = (status: string) => ({ Todo: 'todo', InProgress: 'in_progress', Paused: 'paused', Completed: 'completed' } as Record<string, string>)[status] ?? status;
+const normalize = (status: string) => ({ Todo: 'todo', InProgress: 'in_progress', Paused: 'paused', Pending: 'pending', Completed: 'completed' } as Record<string, string>)[status] ?? status;
 
 const day = (iso: string) => {
   try {

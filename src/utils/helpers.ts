@@ -65,7 +65,7 @@ export function formatToJalali(dateString: string): string {
 
 // Check if task is overdue
 export function isOverdue(dueDateString: string, status: string): boolean {
-  if (!dueDateString || status === 'completed' || status === 'paused') return false;
+  if (!dueDateString || status === 'completed' || status === 'paused' || status === 'pending') return false;
   const due = parseDateSafely(dueDateString);
   if (!due) return false;
   

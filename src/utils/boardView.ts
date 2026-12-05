@@ -82,7 +82,7 @@ const SYSTEM_TAGS = new Set(['تکرارشونده', 'تکرار', 'فعالیت
 
 const NAMED_TONES: GroupTone[] = ['indigo', 'blue', 'violet', 'cyan', 'emerald', 'amber', 'rose'];
 
-const OPEN_STATUSES: TaskStatus[] = ['todo', 'in_progress', 'paused'];
+const OPEN_STATUSES: TaskStatus[] = ['todo', 'in_progress', 'paused', 'pending'];
 
 export function isCurrentTask(task: Task): boolean {
   return OPEN_STATUSES.includes(task.status);

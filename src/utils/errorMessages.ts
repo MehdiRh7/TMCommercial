@@ -346,7 +346,7 @@ const PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^This task waits for (\d+) unfinished task\(s\)\.?$/i, (m) => `این فعالیت منتظر ${toFa(m[1])} فعالیت ناتمام است و هنوز نمی‌توان آن را تمام کرد.`],
   [/^(\d+) acceptance criteria are not met yet\.?$/i, (m) => `${toFa(m[1])} معیار پذیرش هنوز برآورده نشده است.`],
   [/^Register the blocker first/i, () => 'برای قرار دادن فعالیت در «در انتظار»، ابتدا مانع آن را ثبت کنید.'],
-  [/^The pending status is part of the system/i, () => 'وضعیت «در انتظار» بخشی از سیستم است و حذف نمی‌شود؛ فقط می‌توانید نامش را عوض کنید.'],
+  [/^The pending status is not available/i, () => 'وضعیت «در انتظار» در این نسخه فعال نیست.'],
   [/^The limit of (\d+) tasks in progress per person is reached/i, (m) => `سقف ${toFa(m[1])} فعالیت «در حال انجام» برای هر نفر پر شده است؛ اول یکی را تمام یا متوقف کنید.`],
   [/^At most (\d+) rows at a time\.?$/i, (m) => `در هر بار حداکثر ${toFa(m[1])} ردیف می‌توان وارد کرد.`],
   [/^A task can have at most (\d+) criteria\.?$/i, (m) => `هر فعالیت حداکثر ${toFa(m[1])} معیار پذیرش می‌تواند داشته باشد.`],

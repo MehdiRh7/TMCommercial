@@ -1,7 +1,7 @@
 // Track 2 (زمان، درخواست و اتوماسیون) types: the server's shapes (Nexus.TaskManagement/Application/Dtos,
 // Domain/Automation.cs, Nexus.Integrations.CalendarTasks). Enums travel as strings; days are yyyy-MM-dd.
 
-export type ServerTaskStatus = 'Todo' | 'InProgress' | 'Paused' | 'Completed';
+export type ServerTaskStatus = 'Todo' | 'InProgress' | 'Paused' | 'Completed' | 'Pending';
 export type ServerPriority = 'Low' | 'Medium' | 'High';
 export type ApprovalStatus = 'NotSubmitted' | 'PendingApproval' | 'Approved' | 'Rejected';
 export interface UserSummary { id: string; displayName: string; email?: string | null }

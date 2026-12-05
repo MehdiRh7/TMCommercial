@@ -1,7 +1,7 @@
 // Track 1 (هستهٔ فعالیت) types: the server's shapes for the task-level features
 // (Nexus.TaskManagement/Application/Dtos/TaskManagementDtos.cs, TaskExtrasService.cs). Enums travel as strings.
 
-export type ServerTaskStatus = 'Todo' | 'InProgress' | 'Paused' | 'Completed';
+export type ServerTaskStatus = 'Todo' | 'InProgress' | 'Paused' | 'Completed' | 'Pending';
 export type ServerPriority = 'Low' | 'Medium' | 'High';
 
 /** A custom status: a label (and colour) over one of the four built-in statuses. */
@@ -12,8 +12,6 @@ export interface CustomStatus {
   color: string | null;
   sortOrder: number;
   isActive: boolean;
-  /** The system's «در انتظار» status (a task is in it while it has a blocker). */
-  isPending?: boolean;
 }
 export interface SaveCustomStatus {
   name: string;

@@ -412,7 +412,7 @@ export const JalaliCalendarView: React.FC<JalaliCalendarViewProps> = ({
 
   tasks.forEach((task) => {
     // Exclude completed or paused tasks from calendar view unless showAllTasks is true
-    if (!showAllTasks && (task.status === 'completed' || task.status === 'paused')) {
+    if (!showAllTasks && (task.status === 'completed' || task.status === 'paused' || task.status === 'pending')) {
       return;
     }
 

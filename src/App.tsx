@@ -1218,7 +1218,7 @@ export default function App() {
   const overdueCount = useMemo(() => {
     let count = 0;
     visibleTasks.forEach((t) => {
-      if (t.status === 'completed' || t.status === 'paused') return;
+      if (t.status === 'completed' || t.status === 'paused' || t.status === 'pending') return;
 
       if (t.isRecurring) {
         if (t.projectSubTasks && t.projectSubTasks.length > 0) {

@@ -114,7 +114,7 @@ const ACTIONS: Record<AutomationActionType, string> = {
   Notify: 'اعلان به یک نفر',
 };
 const PRIORITY: Record<ServerPriority, string> = { Low: 'کم', Medium: 'متوسط', High: 'زیاد' };
-const STATUS: Record<ServerTaskStatus, string> = { Todo: 'شروع نشده', InProgress: 'در حال انجام', Paused: 'متوقف', Completed: 'خاتمه یافته' };
+const STATUS: Record<ServerTaskStatus, string> = { Todo: 'شروع نشده', InProgress: 'در حال انجام', Paused: 'متوقف', Pending: 'در انتظار', Completed: 'خاتمه یافته' };
 
 /** One line for an action, as shown in the list. */
 function describeAction(a: AutomationAction, people: User[], teams: WorkTeam[]): string {

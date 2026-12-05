@@ -36,12 +36,14 @@ export const STATUS_TO_SERVER: Record<TaskStatus, ServerTaskStatus> = {
   todo: 'Todo',
   in_progress: 'InProgress',
   paused: 'Paused',
+  pending: 'Pending',
   completed: 'Completed',
 };
 export const STATUS_FROM_SERVER: Record<ServerTaskStatus, TaskStatus> = {
   Todo: 'todo',
   InProgress: 'in_progress',
   Paused: 'paused',
+  Pending: 'pending',
   Completed: 'completed',
 };
 export const PRIORITY_TO_SERVER: Record<Priority, ServerPriority> = { low: 'Low', medium: 'Medium', high: 'High' };

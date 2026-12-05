@@ -7,7 +7,7 @@ import { userErrorMessage } from '../utils/errorMessages';
 import { toPersianDigits } from '../utils/helpers';
 import { parseISOToJalali } from '../utils/jalali';
 
-const statusLabel: Record<string,string> = { Todo:'انجام نشده',todo:'انجام نشده',InProgress:'در حال انجام',in_progress:'در حال انجام',Completed:'انجام شده',completed:'انجام شده',Paused:'متوقف',paused:'متوقف' };
+const statusLabel: Record<string,string> = { Todo:'انجام نشده',todo:'انجام نشده',InProgress:'در حال انجام',in_progress:'در حال انجام',Completed:'انجام شده',completed:'انجام شده',Paused:'متوقف',Pending:'در انتظار',pending:'در انتظار',paused:'متوقف' };
 export function MeetingTaskPicker({ selectedIds, onChange, initialTasks }: { selectedIds: string[]; onChange: (ids:string[])=>void; initialTasks: Task[] }) {
   const [search,setSearch]=useState(''); const term=useDebounced(search,250);
   const [page,setPage]=useState(1); const [rows,setRows]=useState<MeetingTaskOption[]>([]);const [total,setTotal]=useState(0);

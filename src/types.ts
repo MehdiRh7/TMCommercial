@@ -18,7 +18,7 @@ export function setMaxAttachmentBytes(maxFileSizeKb: number): void {
     : `${maxFileSizeKb} کیلوبایت`;
 }
 
-export type TaskStatus = 'todo' | 'in_progress' | 'paused' | 'completed';
+export type TaskStatus = 'todo' | 'in_progress' | 'paused' | 'completed' | 'pending';
 
 export type Priority = 'low' | 'medium' | 'high';
 
@@ -331,6 +331,18 @@ export const STATUSES: Record<TaskStatus, StatusConfig> = {
     badgeText: 'text-amber-800 border-amber-300',
     borderColor: 'border-amber-500',
     iconName: 'PauseCircle'
+  },
+  pending: {
+    id: 'pending',
+    title: 'در انتظار',
+    shortTitle: 'در انتظار',
+    description: 'فعالیت‌هایی که به‌خاطر یک مانع نمی‌توانند ادامه پیدا کنند',
+    color: 'rose',
+    bgLight: 'bg-rose-50/80 border-rose-200',
+    badgeBg: 'bg-rose-100',
+    badgeText: 'text-rose-800 border-rose-300',
+    borderColor: 'border-rose-500',
+    iconName: 'Hourglass'
   },
   completed: {
     id: 'completed',

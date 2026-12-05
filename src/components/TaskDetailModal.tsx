@@ -259,6 +259,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
   const statusCfg = STATUSES[currentComputedStatus] || STATUSES.todo;
   // An organization-defined status (e.g. «در انتظار») shows by its own name; the built-in one is its category.
+  const pendingOn = useFeature(FEATURE.pendingStatus);
   const customStatuses = useCustomStatuses();
   const customStatusName = task.server?.customStatusId ? customStatuses.find((c) => c.id === task.server?.customStatusId)?.name : undefined;
   const statusTitle = customStatusName ?? statusCfg.title;
@@ -546,7 +547,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
                   {showStatusMenu && (
                     <div className="absolute right-0 mt-1.5 w-44 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 py-1 z-30 animate-in fade-in zoom-in-95">
-                      {(Object.keys(STATUSES) as TaskStatus[]).map((stKey) => {
+                      {(Object.keys(STATUSES) as TaskStatus[]).filter((stKey) => stKey !== 'pending' || pendingOn || task.status === 'pending').map((stKey) => {
                         const cfg = STATUSES[stKey];
                         return (
                           <button
