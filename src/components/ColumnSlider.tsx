@@ -69,7 +69,7 @@ export const ColumnSlider: React.FC<{ children: React.ReactNode; label: string }
       <div
         ref={row}
         onScroll={measure}
-        className="flex items-start gap-4 overflow-x-auto snap-x snap-mandatory pb-3 scroll-smooth [scrollbar-width:thin]"
+        className="flex items-start gap-4 overflow-x-auto snap-x snap-mandatory pb-3 scroll-smooth kanban-horizontal-scroll"
       >
         {React.Children.map(children, (child) => (
           <div className="snap-start shrink-0 w-[88%] sm:w-[calc(50%-0.5rem)] lg:w-[calc(25%-0.75rem)] min-w-0">{child}</div>

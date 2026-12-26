@@ -1,3 +1,4 @@
+import { useFeature, FEATURE } from '../services/editionApi';
 import { AttachmentImg } from './AttachmentMedia';
 import React, { useState, useEffect, useRef } from 'react';
 import { PersianTimeInput } from './PersianTimeInput';
@@ -100,6 +101,8 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   // What the user adds after a description that cannot be edited (a task made from a message or comment).
   const [descriptionExtra, setDescriptionExtra] = useState('');
   const [dueDateISO, setDueDateISO] = useState<string>(() => initialDueDate || endOfTodayISO());
+  const timesheetsOn = useFeature(FEATURE.timesheets);
+const [estimatedHours, setEstimatedHours] = useState<string>('');
   const [priority, setPriority] = useState<Priority>('medium');
   const [status, setStatus] = useState<TaskStatus>(initialStatus);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -185,7 +188,12 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
 
   const [availableTeams, setAvailableTeams] = useState<WorkTeam[]>([]);
   const [isUploading, setIsUploading] = useState(false);
-  const [errors, setErrors] = useState<{ title?: string; assignee?: string; dueDate?: string }>({});
+  const [errors, setErrors] = useState<{
+  title?: string;
+  assignee?: string;
+  dueDate?: string;
+  estimatedHours?: string;
+}>({});
   const formBodyRef = useRef<HTMLDivElement>(null);
   // A refused save must be seen: the form body scrolls (the save button is at the bottom), so the first message is brought into view.
   useEffect(() => {
@@ -333,6 +341,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   useEffect(() => {
     if (taskToEdit) {
       setTitle(taskToEdit.title);
+      setEstimatedHours('');
       setDescription(taskToEdit.description || '');
       setDueDateISO(taskToEdit.dueDate || getNowISO());
       setPriority(taskToEdit.priority || 'medium');
@@ -397,6 +406,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
       setTitle(initialTitle || '');
       setDescription(initialDescription || '');
       setDescriptionExtra('');
+      setEstimatedHours('');
       const defaultDateTime = initialDueDate || getNowISO();
       // A new task is due by the end of today, not this very minute (it would be overdue at once).
       setDueDateISO(initialDueDate || endOfTodayISO());
@@ -592,6 +602,25 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
+    const showEstimate =
+  timesheetsOn && !taskToEdit && !isProject && !isRecurring;
+
+const estimatedMinutes =
+  showEstimate && estimatedHours.trim() !== ''
+    ? Math.round(Number(estimatedHours) * 60)
+    : null;
+
+if (
+  estimatedMinutes !== null &&
+  (!Number.isFinite(estimatedMinutes) ||
+    estimatedMinutes <= 0 ||
+    estimatedMinutes > 1_000_000)
+) {
+  setErrors({
+    estimatedHours: 'زمان تخمینی واردشده معتبر نیست.',
+  });
+  return;
+}
     if (!title.trim()) {
       setErrors({ title: isProject ? 'عنوان پروژه الزامی است' : 'عنوان فعالیت الزامی است' });
       return;
@@ -731,7 +760,11 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
         projectSubTasks: finalSubTasks,
         comments: taskToEdit?.comments || [],
         // The version this form opened: a save over someone else's change is refused (409), not lost.
-        server: taskToEdit?.server,
+        server: taskToEdit
+  ? taskToEdit.server
+  : showEstimate
+    ? { estimatedMinutes }
+    : undefined,
       },
       taskToEdit ? taskToEdit.id : undefined
     );
@@ -1467,7 +1500,41 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
                 {errors.dueDate && <p data-form-error role="alert" className="text-xs text-red-500 font-medium mt-1">{errors.dueDate}</p>}
               </div>
             )}
+{/* Estimated Work Hours */}
+{timesheetsOn && !taskToEdit && !isProject && !isRecurring && (
+  <div>
+    <label
+      htmlFor="estimatedHours"
+      className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5"
+    >
+      زمان تخمینی (ساعت)
+    </label>
 
+    <input
+      id="estimatedHours"
+      type="number"
+      min="0"
+      step="any"
+      value={estimatedHours}
+      onChange={(e) => setEstimatedHours(e.target.value)}
+      placeholder="مثلاً ۴"
+      className="w-full px-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+    />
+
+    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+      مدت‌زمان موردنیاز برای انجام فعالیت
+    </p>
+    {errors.estimatedHours && (
+  <p
+    data-form-error
+    role="alert"
+    className="text-xs text-red-500 font-medium mt-1"
+  >
+    {errors.estimatedHours}
+  </p>
+)}
+  </div>
+)}
             {/* Status Field */}
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1">

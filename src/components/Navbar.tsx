@@ -7,6 +7,7 @@ import { useBranding } from '../utils/branding';
 import { OPEN_PROFILE_EVENT } from '../utils/profileEvents';
 import { ActivePostSwitcher } from './ActivePostSwitcher';
 import { openCommandPalette, PALETTE_SHORTCUT_LABEL } from './palette/CommandPalette';
+import { flushSync } from 'react-dom';
 
 interface NavbarProps {
   totalTasks: number;
@@ -91,7 +92,51 @@ export const Navbar: React.FC<NavbarProps> = ({
   const date = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
   const time = new Intl.DateTimeFormat('fa-IR', { hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
   const initial = currentUser?.name ? currentUser.name.trim().charAt(0) : '';
+const handleAnimatedThemeToggle = (
+  event: React.MouseEvent<HTMLButtonElement>
+) => {
+  if (!onToggleThemeMode) return;
 
+  if (
+    !document.startViewTransition ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    onToggleThemeMode();
+    return;
+  }
+
+  const rect = event.currentTarget.getBoundingClientRect();
+
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+
+  const radius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+
+  const transition = document.startViewTransition(() => {
+    flushSync(() => {
+      onToggleThemeMode();
+    });
+  });
+
+  transition.ready.then(() => {
+    document.documentElement.animate(
+      {
+        clipPath: [
+          `circle(0px at ${x}px ${y}px)`,
+          `circle(${radius}px at ${x}px ${y}px)`
+        ]
+      },
+      {
+        duration: 600,
+        easing: 'ease-in-out',
+        pseudoElement: '::view-transition-new(root)'
+      }
+    );
+  }).catch(() => {});
+};
   return (
     <header data-sidebar={sidebarOpen ? 'open' : 'closed'} className={`app-header sticky top-0 z-20 h-16 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-[margin] ${sidebarOpen ? 'lg:mr-64' : ''}`}>
       <div className="h-full flex items-center gap-2 sm:gap-3 px-3 sm:px-5">
@@ -139,7 +184,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {onToggleThemeMode && (
-          <button type="button" onClick={onToggleThemeMode} className={iconButton} title={themeMode === 'dark' ? 'حالت روشن' : 'حالت تیره'} aria-label={themeMode === 'dark' ? 'حالت روشن' : 'حالت تیره'}>
+          <button type="button" onClick={handleAnimatedThemeToggle} className={iconButton} title={themeMode === 'dark' ? 'حالت روشن' : 'حالت تیره'} aria-label={themeMode === 'dark' ? 'حالت روشن' : 'حالت تیره'}>
             {themeMode === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
         )}

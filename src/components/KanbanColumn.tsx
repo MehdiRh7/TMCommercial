@@ -77,7 +77,7 @@ const KanbanColumnBase: React.FC<KanbanColumnProps> = ({
           onStatusChange(taskId, status);
         }
       }}
-      className={`w-full max-w-full overflow-hidden flex flex-col rounded-2xl border transition-all duration-200 bg-slate-100/70 dark:bg-slate-900/60 ${
+      className={`w-full max-w-full overflow-hidden flex flex-col rounded-2xl border transition-all duration-200 bg-slate-100/70 dark:bg-[#252422] ${
         isDragOver ? dragHighlightStyles[status] : 'border-transparent'
       }`}
     >
@@ -131,7 +131,7 @@ const KanbanColumnBase: React.FC<KanbanColumnProps> = ({
             </div>
           )}
 
-          <div data-scroll-root className="space-y-2.5 overflow-y-auto max-h-[calc(100vh-300px)] p-0.5">
+          <div data-scroll-root className="space-y-2.5 overflow-y-auto max-h-[calc(100vh-300px)] p-0.5 kanban-scroll">
             {tasks.length === 0 ? (
               <div className="h-28 flex flex-col items-center justify-center border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-4 text-center">
                 <p className="text-xs text-slate-400 dark:text-slate-500 font-medium mb-2">

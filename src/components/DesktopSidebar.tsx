@@ -165,7 +165,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           )}
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 pb-3 space-y-0.5">
+        <nav className="flex-1 overflow-y-auto px-3 pb-3 space-y-0.5 sidebar-scroll">
           <p className="px-3 pt-1 pb-2 text-[11px] font-bold text-slate-400 dark:text-slate-500">فضای کاری</p>
           {work.map(item)}
 

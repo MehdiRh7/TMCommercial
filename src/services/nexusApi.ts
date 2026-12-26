@@ -1815,6 +1815,7 @@ export async function createTask(taskData: Omit<Task, 'id' | 'createdAt' | 'upda
       title: taskData.title,
       dueDate,
       dueTime: toTimeOfDay(taskData.dueDate),
+      estimatedMinutes: taskData.server?.estimatedMinutes ?? null,
       priority: LEVEL_TO_API[taskData.priority] || 'Medium',
       description: taskData.description || null,
       isProject: !!taskData.isProject,
